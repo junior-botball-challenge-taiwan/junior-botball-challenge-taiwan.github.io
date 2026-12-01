@@ -9,7 +9,7 @@
 <style>
   .tk-login { background: var(--soft); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
   .tk-login label { display: block; font-weight: 700; margin: 10px 0 4px; }
-  .tk-login input { width: 100%; max-width: 360px; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .tk-login input, .tk-login select { width: 100%; max-width: 360px; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .tk-login button { margin-top: 12px; font-size: 17px; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 700; cursor: pointer; }
   .tk-msg { margin: 10px 0 0; font-weight: 700; }
   .tk-msg.err { color: #c92a2a; } .tk-msg.ok { color: #2b8a3e; }
@@ -77,8 +77,9 @@
   <section>
     <div id="loginBox" class="tk-login" hidden>
       <p>用報名時的暱稱＋手機號碼登入（跟工作人員專區一樣）。<br>臨時頂替的裁判：帳號和密碼請問裁判長。</p>
-      <label for="tkNick">暱稱（例：勤益-小明）</label>
-      <input id="tkNick" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="tkSel">選你的暱稱</label>
+      <select id="tkSel"><option value="">名單載入中…</option></select>
+      <input id="tkNick" style="margin-top:8px" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="臨時頂替：輸入裁判長給的帳號" hidden>
       <label for="tkPw">手機號碼（緊急帳號填密碼）</label>
       <input id="tkPw" type="password" inputmode="numeric" autocomplete="current-password">
       <div><button type="button" id="tkGo">登入看題目</button></div>
@@ -345,14 +346,32 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     for (var k = 0; k < 3; k++) workers.push(run());   // 一次讀 3 頁：自己組別的頁先讀
   }
 
-  $("tkGo").onclick = function () { login($("tkNick").value.trim(), $("tkPw").value.trim()); };
+  // 暱稱下拉（12/1 理事長：不要手打暱稱）：名單跟工作人員專區同一份（GET nicknames）；「其他」才顯示輸入框（臨時頂替／緊急帳號）
+  var OTHER = "__other__";
+  var nickOf = function () { var v = $("tkSel").value; return v === OTHER ? $("tkNick").value.trim() : v; };
+  var setNick = function (n) {
+    var sel = $("tkSel"), has = Array.prototype.some.call(sel.options, function (o) { return o.value === n; });
+    if (n && !has && sel.options.length > 1) { sel.value = OTHER; $("tkNick").value = n; } else if (n) sel.value = n;
+    $("tkNick").hidden = sel.value !== OTHER;
+  };
+  $("tkSel").onchange = function () { $("tkNick").hidden = this.value !== OTHER; if (this.value === OTHER) $("tkNick").focus(); else $("tkPw").focus(); };
+  fetch(window.API_URL, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (r) {
+    var list = ((r && r.nicknames) || []).slice().sort(function (a, b) { return a.localeCompare(b, "zh-Hant"); });
+    var keep = nickOf() || $("tkNick").value.trim();
+    $("tkSel").innerHTML = '<option value="">選你的暱稱（共 ' + list.length + ' 人）</option>' + list.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") +
+      '<option value="' + OTHER + '">其他（臨時頂替、緊急帳號：手動輸入）</option>';
+    setNick(keep);
+  }).catch(function () {
+    $("tkSel").innerHTML = '<option value="' + OTHER + '">名單載入失敗：請手動輸入暱稱</option>'; setNick(""); $("tkSel").value = OTHER; $("tkNick").hidden = false;
+  });
+  $("tkGo").onclick = function () { login(nickOf(), $("tkPw").value.trim()); };
   $("tkPw").onkeydown = function (e) { if (e.key === "Enter") $("tkGo").onclick(); };
   $("tkOut").onclick = function () { put(TK_KEY, null); session = null; gen++; showLogin("已登出", true); };
   document.addEventListener("contextmenu", function (e) { if (e.target.tagName === "CANVAS") e.preventDefault(); });
 
   var saved = get(TK_KEY), staff = get(STAFF_KEY);
   if (saved && saved.token && saved.exp > Date.now()) { session = saved; showViewer(); }
-  else if (staff && staff.nick && staff.phone) { showLogin("登入中…", true); $("tkNick").value = staff.nick; login(staff.nick, staff.phone, true); }
+  else if (staff && staff.nick && staff.phone) { showLogin("登入中…", true); $("tkNick").value = staff.nick; $("tkSel").value = OTHER; login(staff.nick, staff.phone, true); }
   else showLogin("");
 })();
 </script>
