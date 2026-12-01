@@ -76,11 +76,11 @@
 <main class="wrap">
   <section>
     <div id="loginBox" class="tk-login" hidden>
-      <p>用報名時的暱稱＋手機號碼登入（跟工作人員專區一樣）。<br>臨時頂替的裁判：帳號和密碼請問裁判長。</p>
+      <p>用報名時的暱稱＋手機號碼登入（跟工作人員專區一樣）。<br>臨時頂替的裁判：暱稱選最上面的「協會人員（緊急頂替裁判）」，密碼請問裁判長。</p>
       <label for="tkSel">選你的暱稱</label>
       <select id="tkSel"><option value="">名單載入中…</option></select>
       <input id="tkNick" style="margin-top:8px" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="臨時頂替：輸入裁判長給的帳號" hidden>
-      <label for="tkPw">手機號碼（緊急帳號填密碼）</label>
+      <label for="tkPw" id="tkPwLabel">手機號碼（協會人員填密碼）</label>
       <input id="tkPw" type="password" inputmode="numeric" autocomplete="current-password">
       <div><button type="button" id="tkGo">登入看題目</button></div>
       <p id="tkMsg" class="tk-msg"></p>
@@ -119,7 +119,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
   };
   var session = null, gen = 0;
 
-  // ---------- 12/1 理事長：依崗位先看自己組別的題目＋判法 ----------
+  // ---------- 12/1 賽事主辦：依崗位先看自己組別的題目＋判法 ----------
   // 頁碼＝裁判訓練圖文版 PDF 第幾頁（p01.jpg…）；崗位對組別照 roles.js 的 short（J01–J28 上午／下午各一組）。
   // 題目內容（每頁重點、評分表練習）只從後台登入後拿（session.guide），這個檔只放頁碼和組別名稱。
   var TRAINING_URL = window.TRAINING_URL || "../taichung-1213-judge-training/";
@@ -214,7 +214,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
   function focusHTML(plan, ord) {
     var g = session.guide, multi = plan.sess.length > 1;
     var pre = function (s) { return multi ? s.when + " " : ""; };
-    // 12/1 晚理事長：培訓會議當場用 → 手機第一屏就看到 崗位／組別／當天要判的題目
+    // 12/1 晚賽事主辦：培訓會議當場用 → 手機第一屏就看到 崗位／組別／當天要判的題目
     var h = '<div class="tk-focus"><div class="tk-sum">' +
       '<div><span class="k">你的崗位</span><b>' + esc(session.roleName) + "</b></div>" +
       '<div><span class="k">你的組別</span><b>' + plan.sess.map(function (s) { return esc(pre(s) + sessGroup(s)); }).join("｜") + "</b></div>" +
@@ -346,19 +346,22 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     for (var k = 0; k < 3; k++) workers.push(run());   // 一次讀 3 頁：自己組別的頁先讀
   }
 
-  // 暱稱下拉（12/1 理事長：不要手打暱稱）：名單跟工作人員專區同一份（GET nicknames）；「其他」才顯示輸入框（臨時頂替／緊急帳號）
+  // 暱稱下拉（12/1 賽事主辦：不要手打暱稱）：名單跟工作人員專區同一份（GET nicknames）；「其他」才顯示輸入框（臨時頂替／緊急帳號）
   var OTHER = "__other__";
+  var EMERGENCY_NICK = "協會-緊急裁判";   // 12/1 賽事主辦：緊急頂替帳號直接放在下拉最上面（顯示「協會人員」），不用手動輸入；密碼仍要問裁判長
+  var pwLabel = function () { $("tkPwLabel").textContent = $("tkSel").value === EMERGENCY_NICK ? "密碼（請問裁判長）" : "手機號碼（協會人員填密碼）"; };
   var nickOf = function () { var v = $("tkSel").value; return v === OTHER ? $("tkNick").value.trim() : v; };
   var setNick = function (n) {
     var sel = $("tkSel"), has = Array.prototype.some.call(sel.options, function (o) { return o.value === n; });
     if (n && !has && sel.options.length > 1) { sel.value = OTHER; $("tkNick").value = n; } else if (n) sel.value = n;
-    $("tkNick").hidden = sel.value !== OTHER;
+    $("tkNick").hidden = sel.value !== OTHER; pwLabel();
   };
-  $("tkSel").onchange = function () { $("tkNick").hidden = this.value !== OTHER; if (this.value === OTHER) $("tkNick").focus(); else $("tkPw").focus(); };
+  $("tkSel").onchange = function () { $("tkNick").hidden = this.value !== OTHER; pwLabel(); if (this.value === OTHER) $("tkNick").focus(); else $("tkPw").focus(); };
   fetch(window.API_URL, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (r) {
     var list = ((r && r.nicknames) || []).slice().sort(function (a, b) { return a.localeCompare(b, "zh-Hant"); });
     var keep = nickOf() || $("tkNick").value.trim();
-    $("tkSel").innerHTML = '<option value="">選你的暱稱（共 ' + list.length + ' 人）</option>' + list.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") +
+    $("tkSel").innerHTML = '<option value="">選你的暱稱（共 ' + list.length + ' 人）</option>' +
+      '<option value="' + esc(EMERGENCY_NICK) + '">協會人員（緊急頂替裁判）</option>' + list.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") +
       '<option value="' + OTHER + '">其他（臨時頂替、緊急帳號：手動輸入）</option>';
     setNick(keep);
   }).catch(function () {
