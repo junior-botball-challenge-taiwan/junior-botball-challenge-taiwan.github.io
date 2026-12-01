@@ -55,6 +55,13 @@
   .tk-page .mine { display: inline-block; background: var(--red); color: #fff; font-size: 12px; border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
   .tk-notes { border-left: 5px solid var(--red); background: #fff8f0; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0 0; }
   .tk-notes .tag { font-weight: 700; color: var(--red); }
+  .tk-vid { margin: 6px 0 10px; border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; background: #000; }
+  .tk-vid .vh { background: var(--navy); color: #fff; font-weight: 700; padding: 6px 10px; font-size: 15px; }
+  .tk-vid button { display: block; position: relative; width: 100%; padding: 0; border: 0; background: #000; cursor: pointer; aspect-ratio: 16 / 9; }
+  .tk-vid button img { width: 100%; height: 100%; object-fit: cover; opacity: .75; display: block; }
+  .tk-vid button span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #c00; color: #fff; font-size: 18px; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap; }
+  .tk-vid iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .tk-vbtns a { border-color: #c00 !important; color: #c00 !important; }
   .tk-notes ul { margin: 4px 0 0; padding-left: 22px; }
   .tk-notes details { margin: 8px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
   .tk-notes summary { cursor: pointer; font-weight: 700; color: var(--navy); }
@@ -124,16 +131,31 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
   // 題目內容（每頁重點、評分表練習）只從後台登入後拿（session.guide），這個檔只放頁碼和組別名稱。
   var TRAINING_URL = window.TRAINING_URL || "../taichung-1213-judge-training/";
   var COMMON_JBC = [1, 2, 10, 11, 12, 13, 14], COMMON_TASK = [1, 2];
+  // video＝題庫 Google 文件各組分頁最後的「示範影片說明」（協會 YouTube 頻道，12/1 晚賽事主辦：先看影片有概念再看題目）
   var G = {
-    X: { name: "新秀", rule: "新秀", pages: [15, 16, 17], common: COMMON_JBC, intro: "jbc" },
-    J: { name: "進階", rule: "進階", pages: [18, 19, 20], common: COMMON_JBC, intro: "jbc" },
-    G: { name: "高手", rule: "高手", pages: [21, 22, 23], common: COMMON_JBC, intro: "jbc" },
-    QA: { name: "啟蒙 A", rule: "啟蒙A", pages: [3], common: COMMON_TASK, intro: "task" },
-    QB: { name: "啟蒙 B", rule: "啟蒙B", pages: [4, 5], common: COMMON_TASK, intro: "task" },
-    QC: { name: "啟蒙 C", rule: "啟蒙C", pages: [6, 7], common: COMMON_TASK, intro: "task" },
-    TA: { name: "探索 A", rule: "探索A", pages: [8], common: COMMON_TASK, intro: "task" },
-    TB: { name: "探索 B", rule: "探索B", pages: [9], common: COMMON_TASK, intro: "task" }
+    X: { name: "新秀", rule: "新秀", pages: [15, 16, 17], common: COMMON_JBC, intro: "jbc", video: "XcgaKplTOW0" },
+    J: { name: "進階", rule: "進階", pages: [18, 19, 20], common: COMMON_JBC, intro: "jbc", video: "rzZvKoOqfXc" },
+    G: { name: "高手", rule: "高手", pages: [21, 22, 23], common: COMMON_JBC, intro: "jbc", video: "A7tAc8qbnEA" },
+    QA: { name: "啟蒙 A", rule: "啟蒙A", pages: [3], common: COMMON_TASK, intro: "task", video: "6hnOAm2cFpo" },
+    QB: { name: "啟蒙 B", rule: "啟蒙B", pages: [4, 5], common: COMMON_TASK, intro: "task", video: "TzMl9sNkXkM" },
+    QC: { name: "啟蒙 C", rule: "啟蒙C", pages: [6, 7], common: COMMON_TASK, intro: "task", video: "DoWu43IZQIc" },
+    TA: { name: "探索 A", rule: "探索A", pages: [8], common: COMMON_TASK, intro: "task", video: "3lKU4d-GBR0" },
+    TB: { name: "探索 B", rule: "探索B", pages: [9], common: COMMON_TASK, intro: "task", video: "KfUI7nP35NM" }
   };
+  // 說明影片：先顯示縮圖，按了才載入播放器（手機省流量）
+  function vidHTML(k) {
+    var g = G[k]; if (!g || !g.video) return "";
+    return '<div class="tk-vid"><div class="vh">先看 ' + esc(g.name) + ' 組說明影片，有概念再看題目</div><button type="button" data-v="' + g.video + '">' +
+      '<img src="https://i.ytimg.com/vi/' + g.video + '/hqdefault.jpg" alt="" loading="lazy"><span>▶ 播放說明影片</span></button></div>';
+  }
+  var groupOfFirstPage = function (p) { for (var k in G) if (G[k].pages[0] === p) return k; return ""; };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".tk-vid button[data-v]"); if (!b) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + b.getAttribute("data-v") + "?autoplay=1&rel=0&playsinline=1";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = "說明影片";
+    b.replaceWith(f);
+  });
   var KIND_NAME = { sumo: "相撲", line: "循線" };
   // 題庫規則原文（公開的 Google 文件分頁，roles.js 的 RULE_TABS，由產生判法重點.py 寫進 GUIDE_PUBLIC.rules）
   function ruleLink(name, cls) {
@@ -162,7 +184,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
         pm ? { when: "下午", kind: "jbc", groups: [pm], label: pm === "X" ? "國小新秀" : "" } : { when: "下午", kind: "all", groups: ALL_TASK, label: "機動裁判（啟蒙、探索支援）" }],
         st: { 上午: "A" + pad(n), 下午: pm ? "P" + pad(n) : "SUB" }, quiz: "JBC 場地裁判" };
     }
-    if (c === "JM") return { sess: [Object.assign({ when: "全天", label: "JBC 機動裁判（隨時要接手任何一組）" }, all)], st: { 全天: "SUB" }, quiz: "JBC 場地裁判" };
+    if (c === "JM") return full("JBC 機動裁判（隨時要接手任何一組）", "JBC 場地裁判");   // 12/1 晚賽事主辦：也要有相撲、循線
     if (c === "R") return { sess: [Object.assign({ when: "全天", label: "裁判長：全部組別" }, all), { when: "全天", kind: "sumo" }, { when: "全天", kind: "line" }], st: { 全天: "SUB" }, quiz: "JBC 場地裁判" };
     if (c === "S" && n >= 1 && n <= 15) return { sess: [{ when: "上午、下午", kind: "sumo" }], st: { 上午: n <= 11 ? "S:am:" + n : "SUB", 下午: "S:pm:" + n }, quiz: "相撲" };
     if (c === "L" && n >= 1 && n <= 2) return { sess: [Object.assign({ when: "上午", label: "JBC 機動裁判" }, all), { when: "下午", kind: "line" }], st: { 上午: "SUB", 下午: "L" }, quiz: "循線＋JBC 場地裁判" };
@@ -225,13 +247,13 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     plan.sess.forEach(function (s) {
       if (s.kind === "jbc") {
         var grp = G[s.groups[0]], intro = g && g.intro && g.intro[grp.intro];
-        h += '<div class="sess">' + s.when + ' → <span class="grp">' + esc(s.label || grp.name) + "組</span>" + ruleLink(grp.rule, "rule") + "</div>" +
+        h += '<div class="sess">' + s.when + ' → <span class="grp">' + esc(s.label || grp.name) + "組</span>" + ruleLink(grp.rule, "rule") + "</div>" + vidHTML(s.groups[0]) +
           '<div class="tk-btns">' + grp.pages.filter(function (p) { return p <= session.pages; }).map(function (p) { return pageBtn(p); }).join("") + "</div>" +
           (intro ? "<details><summary>先看：" + rich(intro.title) + "</summary><ul>" + intro.items.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul>" +
             (intro.note ? '<p class="mute">' + rich(intro.note) + "</p>" : "") + "</details>" : "");
       } else if (s.kind === "all") {
         h += '<div class="sess">' + s.when + ' → <span class="grp">' + esc(s.label || "全部組別") + "</span></div>" +
-          '<p class="mute">每一組都要會，點組別跳到那一組的第一頁：</p><div class="tk-btns">' +
+          '<p class="mute">每一組都要會，點組別跳到那一組：<b>先看說明影片</b>，再看題目頁。</p><div class="tk-btns">' +
           s.groups.map(function (k) { return '<a href="#pg' + G[k].pages[0] + '">' + esc(questionsOf(k)) + "</a>"; }).join("") + "</div>" +
           '<p class="tk-rules">' + s.groups.map(function (k) { return ruleLink(G[k].rule); }).join("") + "</p>";
       } else {
@@ -333,7 +355,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     var jump = "", pages = "";
     var box = function (i, mine) {
       var t = titleOf(i);
-      return '<div class="tk-page" id="pg' + i + '"><h3>第 ' + i + " / " + session.pages + " 頁" + (t ? "・" + esc(t) : "") + (mine ? '<span class="mine">你的組別</span>' : "") +
+      return '<div class="tk-page" id="pg' + i + '">' + vidHTML(groupOfFirstPage(i)) + '<h3>第 ' + i + " / " + session.pages + " 頁" + (t ? "・" + esc(t) : "") + (mine ? '<span class="mine">你的組別</span>' : "") +
         '</h3><div class="ph">讀取中…</div>' + notesHTML(i) + "</div>";
     };
     for (var i = 1; i <= session.pages; i++) jump += '<a href="#pg' + i + '">' + i + "</a>";
