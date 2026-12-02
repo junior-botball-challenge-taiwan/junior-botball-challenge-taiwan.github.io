@@ -515,6 +515,8 @@
       const track = prev && prev.nick === r.nickname && tracks.includes(prev.track) ? prev.track : tracks[0];
       saveLogin({ nick: r.nickname, phone, track, tracks, code: r.code, roleName: r.roleName, assigned: r.assigned, t: Date.now() });   // 培訓頁讀這個（同網域、只在這個分頁）
       renderMe();
+      // 12/2 賽事主辦：JBC 場地裁判（J、JM，上午做 JBC 機動的 L）每次登入直接顯示精簡「今天的重點」（內容在 judge-brief.js）；自動重新登入（重新整理、從題目頁回來）同一個分頁只跳一次
+      if (tracks.includes("JBC 場地裁判") && window.JUDGE_BRIEF && window.JUDGE_BRIEF.show) window.JUDGE_BRIEF.show({ once: !!silent });
       if (state.loaded) renderDynamic();   // 全部崗位清單：沒崗位的人看得到「我要認領這格」
     } catch (e) { msg.textContent = "登入失敗，請檢查網路後再試一次"; msg.className = "row-msg err"; }
   }

@@ -8,7 +8,7 @@
 //   sumo:<組>:<輪>:<台>          {r:[每局…]}           相撲預賽一場（11/7 起三回合全打、每贏一回合 1 分）：R 紅勝、B 藍勝、TR/TB 時間到紅/藍較輕、T0 同重、XR/XB 對手缺賽或逾時
 //   weight:<隊號>                {g}                   秤重（公克），同分時輕者在前
 //   final:<組>:<SF1|SF2|P3|F>    {rounds, red, blue, adminRounds}   決賽：SF1＝1 vs 4、SF2＝2 vs 3、P3＝季殿軍戰、F＝冠亞軍戰
-//   lineset                      {laps, sec}           循線現場抽籤：圈數 2–5、每圈 10–30 秒
+//   lineset                      {laps, sec}           循線圈數與每圈秒數（12/1 賽事主辦：不抽籤，固定 3 圈 × 20 秒＝LINE_SET；有存這筆才覆蓋）
 //   line:<隊號>:<n>              {t:[累計秒…], done}    循線第 n 次（done＝最後停在終點線上）
 //   absent:<隊號>                {on, miss:[隊員序]}   on＝整隊缺賽；miss＝哪幾位隊員沒到（不發證書）
 (function (root) {
@@ -21,6 +21,7 @@
   const DEFAULT_CFG = { mmax: 100, am: "09:30", pm: "14:00", gate: 30, lineTries: 2, round: "ceil", top5Only: true, items: [], open: { am: false, pm: false } };
   const SUMO_PTS = { BOUT: 1, TIE: 0 };       // 11/7 賽事主辦：相撲預賽三回合全打、算總積分：每贏一回合 1 分（時間到判輕者贏也算）、同重平手 0 分；決賽仍三戰兩勝
   const LINE_MAX_SEC = 150;                   // 循線 150 秒上限：超過的圈不算
+  const LINE_SET = { laps: 3, sec: 20 };      // 12/1 賽事主辦：循線不抽籤，直接定 3 圈、每圈 20 秒（目標 60 秒）
   const RANK_ZH = ["", "第一名", "第二名", "第三名", "第四名", "第五名"];
   const EDU = "臺中市政府教育局", ALLY = "臺灣機器人教育聯盟", ASIA = "Botball亞洲組委會";
   const FINAL_NAME = { SF1: "準決賽 ①（1 vs 4）", SF2: "準決賽 ②（2 vs 3）", P3: "季殿軍戰", F: "冠亞軍戰" };
@@ -356,8 +357,9 @@
     }
     return 0;
   }
+  function lineSetOf(st) { return pay(st, "lineset") || LINE_SET; }
   function lineRanking(D, st, gk) {
-    const set = pay(st, "lineset"), cfg = cfgOf(st);
+    const set = lineSetOf(st), cfg = cfgOf(st);
     const all = D.teams[gk].map((team) => {
       const tries = [];
       for (let n = 1; n <= cfg.lineTries; n++) tries.push(lineEval(set, pay(st, "line:" + team.id + ":" + n)));
@@ -415,6 +417,35 @@
     if (!g || g.kind !== "mys" || g.level !== "國小") return null;
     const attended = t.n - missOf(st, id).length;
     return !isAbsent(st, id) && basicDone(st, id) >= 2 && attended >= 2;
+  }
+  // 12/2 賽事主辦：頒獎時裁判看「發證書」標記（新秀／進階／高手＝2 題基礎題都完成；啟蒙／探索＝全部題目成功＝未來工程師）
+  // 回傳 "cert"（發證書）、"medal"（只領獎牌）、"absent"（缺賽）；相撲、循線回傳 null
+  function certPass(D, st, id) {
+    const gk = gkOf(id, D), g = D.groups[gk];
+    if (!g || (g.kind !== "mys" && g.kind !== "task")) return null;
+    if (isAbsent(st, id)) return "absent";
+    const future = g.kind === "mys" ? basicDone(st, id) >= 2 : taskTable(D, st, gk).find((r) => r.id === id).future;
+    return future ? "cert" : "medal";
+  }
+
+  // ---------- 12/2 賽事主辦：小朋友按「我們確認」（payload.ok＝確認時間 ISO；舊資料沒有這欄＝未確認）----------
+  // 需要小朋友確認的紀錄：基礎題完成、神秘題每一趟、啟蒙／探索有輸入結果的題目（取消、清掉重來的不用）
+  function needsConfirm(key, rec) {
+    const kind = String(key).split(":")[0], p = (rec && rec.payload) || {};
+    if (kind === "basic") return p.done === true;
+    if (kind === "mys") return !p.void;                // 作廢的那趟不算成績，不用確認
+    if (kind === "task") return Array.isArray(p.t) && p.t.length > 0;
+    return false;
+  }
+  const confirmedAt = (rec) => (rec && rec.payload && rec.payload.ok) || "";
+  // 還沒被小朋友確認的紀錄（計分台自己輸入／修改的不算）；依組別、隊號排
+  function unconfirmed(D, st) {
+    return Object.keys(st).filter((k) => needsConfirm(k, st[k]) && !confirmedAt(st[k]) && st[k].src !== "admin").map((k) => {
+      const parts = k.split(":"), id = parts[1], kind = parts[0], p = st[k].payload || {};
+      const what = kind === "basic" ? "基礎題 " + parts[2] + " 完成" : kind === "task" ? "第 " + parts[2] + " 題：" + p.t.map((x) => (x === "S" ? "成功" : "失敗")).join("→") :
+        "神秘題 " + p.s + " 分";
+      return { key: k, id, gk: gkOf(id, D), what, by: st[k].by || "", time: p.at || st[k].time || "" };
+    }).filter((x) => D.groups[x.gk]).sort((a, b) => D.order.indexOf(a.gk) - D.order.indexOf(b.gk) || a.id.localeCompare(b.id) || a.key.localeCompare(b.key));
   }
 
   // ---------- 警示（計分台）----------
@@ -513,9 +544,9 @@
     return { "獲獎名單.csv": csv(aw), "完整成績.csv": csv(full), "證書名冊.csv": csv(cert) };
   }
 
-  const API = { DEFAULT_CFG, SUMO_PTS, LINE_MAX_SEC, RANK_ZH, EDU, ALLY, ASIA, FINAL_NAME, MYS_SHEETS, CIRCLED, mysSheet, mysCalc, mysGotLabel, cfgOf, gkOf, teamById, isAbsent, missOf, toMin, mysOpenMin, mysOpen,
+  const API = { DEFAULT_CFG, SUMO_PTS, LINE_MAX_SEC, LINE_SET, lineSetOf, RANK_ZH, EDU, ALLY, ASIA, FINAL_NAME, MYS_SHEETS, CIRCLED, mysSheet, mysCalc, mysGotLabel, cfgOf, gkOf, teamById, isAbsent, missOf, toMin, mysOpenMin, mysOpen,
     basicDone, mysAttempts, mysScores, mysCmp, rankBy, mysRanking, taskOf, taskTable, tally, boDone, boOutcome, rrDone, rrOutcome, matchKey, matchInfo, weightOf, drawOf, lotTeam, drawDone, schedule,
-    sumoStandings, tiesNeedingWeight, arenaQueue, finals, sumoRanking, lineEval, lineCmp, lineRanking, cut, groupAwards, certOf, worldOk,
+    sumoStandings, tiesNeedingWeight, arenaQueue, finals, sumoRanking, lineEval, lineCmp, lineRanking, cut, groupAwards, certOf, worldOk, certPass, needsConfirm, confirmedAt, unconfirmed,
     warnings, summary, rankOf, exportCSV, csv };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.JBC_RULES = API;

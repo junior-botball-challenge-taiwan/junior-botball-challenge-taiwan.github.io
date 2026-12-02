@@ -44,7 +44,7 @@
   try { pw = sessionStorage.getItem("jbcScoreAdmin"); } catch (e) {}
   let server = { state: {} };
   const state = () => server.state || {};
-  const TABS = [["rank", "即時排名"], ["warn", "警示"], ["edit", "JBC 成績修改"], ["draw", "對戰順序"], ["sumo", "相撲"], ["line", "循線"], ["absent", "缺賽"], ["award", "頒獎名單"], ["export", "匯出"], ["cfg", "設定"]];
+  const TABS = [["rank", "即時排名"], ["warn", "警示"], ["edit", "JBC 成績修改"], ["okc", "小朋友確認"], ["draw", "對戰順序"], ["sumo", "相撲"], ["line", "循線"], ["absent", "缺賽"], ["award", "頒獎名單"], ["export", "匯出"], ["cfg", "設定"]];
   const V = Object.assign({ tab: "rank", gk: D.order[0], sub: "rank", editGk: "EX", editTeam: "", sumoGk: "JSM", arena: "" }, API.store.get("jbcAdminView", {}));
   if (location.hash.slice(1)) V.tab = location.hash.slice(1);
   const saveV = () => API.store.set("jbcAdminView", V);
@@ -103,6 +103,17 @@
     return groupChips((g) => g.kind === "mys" || g.kind === "task", V.editGk, "egk") + '<select id="editTeam" class="finder">' + opts + "</select>" +
       (V.editTeam ? UI.jbcCardHTML(st, V.editTeam, { admin: true, now: new Date() }) : '<p class="note">選一隊就能修改它的基礎題、神秘題（含作廢、恢復）、啟蒙／探索的成功失敗。計分台改過的那筆，裁判就不能再改。</p>');
   }
+  // 12/2 賽事主辦：每筆基礎題、神秘題、啟蒙／探索要小朋友按「我們確認」；這裡列出還沒確認的（舊資料、計分台以外輸入的）
+  function okcView(st) {
+    const U = R.unconfirmed(D, st);
+    const all = Object.keys(st).filter((k) => R.needsConfirm(k, st[k]) && st[k].src !== "admin").length;
+    const head = "<h2>小朋友確認：" + (all - U.length) + " / " + all + " 筆已確認" + (U.length ? "，<span style=\"color:var(--err)\">" + U.length + " 筆還沒確認</span>" : "") + "</h2>" +
+      '<p class="note">裁判每輸入一筆，小朋友在裁判手機上按「我們確認」才送出（會記確認時間）。下面是還沒確認的：請該區裁判在隊伍卡片上按「請小朋友確認」補確認，或到「JBC 成績修改」核對。計分台自己輸入／修改的不用小朋友確認，不列在這裡。</p>';
+    if (!U.length) return head + '<div class="banner okb">全部都已確認</div>';
+    return head + '<table class="tbl"><thead><tr><th>組別</th><th>隊伍</th><th>紀錄</th><th>輸入者</th><th>時間</th><th></th></tr></thead><tbody>' +
+      U.map((x) => "<tr><td>" + esc(D.groups[x.gk].short || D.groups[x.gk].name) + "</td><td>" + UI.teamHTML(x.id) + "</td><td>" + esc(x.what) + "</td><td>" + esc(x.by) + "</td><td>" + esc(UI.hhmm(x.time)) +
+        '</td><td><button type="button" class="ghost small" data-goedit="' + esc(x.id) + '">去修改</button></td></tr>').join("") + "</tbody></table>";
+  }
   // 相撲抽籤（11/5 賽事主辦：對戰當天抽籤）：每組輸入 籤號 → 隊伍，輸入完整才能開打
   function drawView(st) {
     const gk = V.sumoGk, g = D.groups[gk], lots = R.drawOf(st, gk, D), ids = D.teams[gk].map((t) => t.id);
@@ -143,12 +154,13 @@
     return h;
   }
   function lineView(st) {
-    const set = (st.lineset || {}).payload || {};
+    const set = R.lineSetOf(st);
+    const pub = (st.lineset || {}).payload;
     const cur = set.laps ? '<p class="target" style="font-size:22px">目前題目：<b>' + set.laps + " 圈 × " + set.sec + " 秒 ＝ 目標 " + UI.f2(set.laps * set.sec) + " 秒</b></p>" : '<p class="target warn" style="font-size:20px">還沒抽題</p>';
-    return '<h2>循線抽題（現場抽籤，全場一致）</h2><div class="card">' + cur +
-      '<div class="foot" style="justify-content:flex-start"><button type="button" id="lineDraw" class="big">🎲 抽題（2–5 圈、每圈 10–30 秒）</button></div>' +
-      '<p class="note">抽完先確認，按「確定」才公布並同步到裁判手機與即時成績頁。比賽開始後不要再重抽。每隊比 ' + R.cfgOf(st).lineTries + " 次取最好（在「設定」改）。</p></div>" +
-      '<h2>手動設定</h2><div class="card"><div class="cfg-grid"><label class="lbl inline">圈數（2–5）<select id="laps"><option value="">—</option>' + [2, 3, 4, 5].map((n) => "<option" + (set.laps === n ? " selected" : "") + ">" + n + "</option>").join("") +
+    return '<h2>循線題目（全場一致）</h2><div class="card">' + cur +
+      (pub ? '<p class="note"><span class="tag ok">已公布</span> 即時成績頁已顯示題目。</p>' : '<div class="foot" style="justify-content:flex-start"><button type="button" id="linePub" class="big">📢 現場公布（' + R.LINE_SET.laps + ' 圈 × ' + R.LINE_SET.sec + ' 秒）</button></div>') +
+      '<p class="note">12/1 內部定案：' + R.LINE_SET.laps + ' 圈 × ' + R.LINE_SET.sec + ' 秒（目標 ' + R.LINE_SET.laps * R.LINE_SET.sec + ' 秒），裁判手機已直接套用；即時成績頁要等按「現場公布」才顯示（對外照「現場抽籤」說法）。下面「手動設定」只在主辦臨時改題時用，比賽開始後不要改。每隊比 ' + R.cfgOf(st).lineTries + " 次取最好（在「設定」改）。</p></div>" +
+      '<h2>手動設定（主辦臨時改題才用）</h2><div class="card"><div class="cfg-grid"><label class="lbl inline">圈數（2–5）<select id="laps"><option value="">—</option>' + [2, 3, 4, 5].map((n) => "<option" + (set.laps === n ? " selected" : "") + ">" + n + "</option>").join("") +
       '</select></label><label class="lbl inline">每圈秒數（10–30）<input id="sec" type="number" min="10" max="30" step="1" value="' + (set.sec || "") + '"></label></div><div class="foot"><button type="button" id="lineSet">儲存設定</button></div></div>' +
       "<h2>輸入／修改成績</h2>" + UI.lineEditorHTML(st) + UI.groupsBy((g) => g.kind === "line").map((gk) => UI.groupHTML(st, gk, { admin: true, unit: true })).join("");
   }
@@ -216,7 +228,7 @@
     const st = state();
     const W = R.warnings(D, st);
     $("warn").textContent = "警示：" + W.filter((w) => w.level === "err").length + " 個要處理";
-    const v = { rank: rankView, warn: warnView, edit: editView, draw: drawView, sumo: sumoView, line: lineView, absent: absentView, award: awardView, export: exportView, cfg: cfgView }[V.tab] || rankView;
+    const v = { rank: rankView, warn: warnView, edit: editView, okc: okcView, draw: drawView, sumo: sumoView, line: lineView, absent: absentView, award: awardView, export: exportView, cfg: cfgView }[V.tab] || rankView;
     $("view").innerHTML = v(st);
   }
 
@@ -229,7 +241,8 @@
     const b = e.target.closest("button");
     if (!b) return;
     const st = state();
-    if (b.dataset.gk) { V.gk = b.dataset.gk; V.sub = "rank"; saveV(); render(); }
+    if (b.dataset.goedit) { V.editTeam = b.dataset.goedit; V.editGk = R.gkOf(b.dataset.goedit); V.tab = "edit"; saveV(); history.replaceState(null, "", "#edit"); render(); window.scrollTo(0, 0); }
+    else if (b.dataset.gk) { V.gk = b.dataset.gk; V.sub = "rank"; saveV(); render(); }
     else if (b.dataset.sub) { V.sub = b.dataset.sub; saveV(); render(); }
     else if (b.dataset.egk) { V.editGk = b.dataset.egk; V.editTeam = ""; saveV(); render(); }
     else if (b.dataset.sgk) { V.sumoGk = b.dataset.sgk; V.arena = ""; saveV(); render(); }
@@ -277,12 +290,9 @@
       if (played && !confirm("這組已經有相撲成績了，改抽籤會讓已輸入的成績換成別隊，確定？")) return;
       if (Object.keys(lots).length < D.groups[gk].lots && !confirm("還有 " + (D.groups[gk].lots - Object.keys(lots).length) + " 支籤沒填，先存起來（裁判台還不能開打）？")) return;
       saveAndRender([{ key: "draw:" + gk, payload: { lots } }]);
-    } else if (b.id === "lineDraw") {
-      const rnd = (lo, hi) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return lo + (a[0] % (hi - lo + 1)); };
-      const laps = rnd(2, 5), sec = rnd(10, 30), old = (st.lineset || {}).payload;
-      const ran = Object.keys(st).some((k) => k.startsWith("line:"));
-      if (confirm("抽到：" + laps + " 圈 × " + sec + " 秒 ＝ 目標 " + laps * sec + " 秒\n\n確定公布並同步到裁判手機？" + (old ? "\n（會取代目前的 " + old.laps + " 圈 × " + old.sec + " 秒）" : "") + (ran ? "\n\n⚠ 已經有循線成績了，換題目會讓已比的成績改用新目標計算！" : "")))
-        saveAndRender([{ key: "lineset", payload: { laps, sec } }]);
+    } else if (b.id === "linePub") {
+      if (confirm("公布循線題目：" + R.LINE_SET.laps + " 圈 × " + R.LINE_SET.sec + " 秒 ＝ 目標 " + R.LINE_SET.laps * R.LINE_SET.sec + " 秒？\n按「確定」後即時成績頁就會顯示。"))
+        saveAndRender([{ key: "lineset", payload: { laps: R.LINE_SET.laps, sec: R.LINE_SET.sec } }]);
     } else if (b.id === "lineSet") {
       saveAndRender([{ key: "lineset", payload: { laps: Number($("laps").value), sec: Number($("sec").value) } }]);
     } else if (b.dataset.absave) {

@@ -39,6 +39,8 @@
     if (JSON.stringify(p).length > 3000) return "資料太大";
     const team = (id) => !!R.teamById(D, id);
     const kindOf = (id) => (D.groups[R.gkOf(id)] || {}).kind;
+    // 12/2 賽事主辦：基礎題、神秘題、啟蒙／探索可帶 ok＝小朋友按「我們確認」的時間（舊資料、舊版網頁沒有這欄也照收）
+    if ((kind === "basic" || kind === "mys" || kind === "task") && p.ok != null && !isStr(p.ok, 40)) return "確認時間格式錯誤";
     switch (kind) {
       case "cfg":
         if (p.mmax != null && !isNum(p.mmax, 1, 10000)) return "神秘題滿分要是 1–10000";

@@ -291,9 +291,6 @@ button.huge { width: 100%; padding: 22px 8px; font-size: 21px; margin: 8px 0; }
 .trow { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 8px; align-items: center; margin: 4px 0; }
 .trow .chip { justify-self: start; font-size: 14px; padding: 2px 10px; }
 .opt.ok { border-color: #9fd8c4; }
-.wbox { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); margin-top: 4px; }
-.wbox input { padding: 4px 6px; width: 90px; font-size: 14px; }
-.vs .side.blue .wbox { justify-content: flex-end; }
 .opts.four { grid-template-columns: repeat(6, 1fr); }
 .tbl td.scores { font-family: Arial, sans-serif; }
 .tbl tr.mute td { color: var(--mute); }
@@ -315,4 +312,28 @@ button.huge { width: 100%; padding: 22px 8px; font-size: 21px; margin: 8px 0; }
 .lrow.att { grid-template-columns: 46px 1fr auto auto auto; }
 .lrow.att .lt { display: block; white-space: nowrap; }
 .lrow.att small { font-size: 12px; }
-.wbox { white-space: nowrap; }
+
+/* 12/2 賽事主辦：發證書標記、小朋友確認 */
+.cert { display: inline-block; font-weight: 700; border-radius: 6px; padding: 1px 8px; font-size: 13px; white-space: nowrap; }
+.cert.yes { background: var(--ok); color: #fff; }
+.cert.no { background: var(--soft); color: var(--mute); border: 1px solid var(--line); }
+.fh .cert { margin-left: auto; font-size: 15px; padding: 3px 10px; }
+.teamtabs .cert { display: block; margin-top: 3px; width: fit-content; }
+.teamtabs button.on .cert.no { background: #fff; }
+.oks { margin: 4px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+.okrow { display: inline-flex; align-items: center; gap: 4px; }
+.oks .tag { margin-left: 0; }
+.lrow.att { grid-template-columns: 46px 1fr repeat(4, auto); }
+.lrow.att .lt { white-space: normal; }
+.kidok { position: fixed; inset: 0; background: rgba(10, 20, 35, .82); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.kidbox { background: #fff; border-radius: 16px; padding: 20px 18px; width: 100%; max-width: 460px; max-height: 96vh; overflow: auto; text-align: center; }
+.kidh { margin: 0 0 8px; color: var(--mute); font-weight: 700; }
+.kidteam { margin: 0; font-size: 22px; } .kidteam b { font-family: Arial, sans-serif; margin-right: 8px; }
+.kidwhat { margin: 10px 0 0; font-size: 24px; font-weight: 700; }
+.kidres { margin: 4px 0 8px; font-size: 52px; line-height: 1.15; font-weight: 800; color: var(--navy); }
+.kiddetail { margin: 0 0 10px; font-size: 14px; text-align: left; background: var(--soft); border-radius: 8px; padding: 8px 10px; }
+.kidbox button { display: block; width: 100%; margin-top: 10px; font-size: 22px; padding: 16px; border-radius: 12px; }
+.kidbox .kidyes { background: var(--ok); color: #fff; }
+.kidbox .kidno { background: #fff; color: var(--err); border: 2px solid var(--err); font-size: 18px; padding: 12px; }
+.kidbox button:disabled { opacity: .5; }
+.card.team .fh { flex-wrap: wrap; align-items: center; } .card.team .fh .tag { white-space: nowrap; }

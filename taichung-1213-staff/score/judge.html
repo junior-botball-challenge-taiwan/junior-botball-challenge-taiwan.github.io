@@ -40,6 +40,7 @@
 <script src="server.js"></script>
 <script src="api.js"></script>
 <script src="common.js"></script>
+<script src="../judge-brief.js"></script>
 <script>
 (function () {
   const R = window.JBC_RULES, D = window.JBC_DATA, UI = window.JBC_UI, API = window.JBC_API, S = window.JBC_SERVER;
@@ -84,6 +85,7 @@
       API.store.set(AK, auth);
       $("loginMsg").textContent = "";
       render(); refresh();
+      brief(false);
     } catch (e) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "連線失敗，請確認網路"; }
     finally { $("loginBtn").disabled = false; }
   });
@@ -92,6 +94,9 @@
     if (API.queue().length && !confirm("還有 " + API.queue().length + " 筆成績沒上傳（會繼續留在手機自動補傳），確定換崗位？")) return;
     showLogin();
   });
+
+  // 12/2 賽事主辦：JBC 場地裁判（含機動）每次登入直接顯示精簡「今天的重點」（內容在 ../judge-brief.js）
+  function brief(once) { const x = station(); if (x && (x.type === "jbc" || x.type === "sub") && window.JUDGE_BRIEF && window.JUDGE_BRIEF.show) window.JUDGE_BRIEF.show({ once }); }
 
   // ---------- 主畫面 ----------
   function queueText() {
@@ -116,7 +121,7 @@
     // 頁籤上顯示這隊的倒數，看別隊時也知道誰快到時間（11/27 賽事主辦）
     const tcd = (id) => { const k = (D.groups[R.gkOf(id)].kind === "task" ? "task:" : "mys:") + id, end = UI.TM[k]; if (!end) return ""; const left = (end - Date.now()) / 1000;
       return '<span class="cd tabcd' + (left <= 0 ? " late" : "") + '" data-cd="' + esc(k) + '">' + (left > 0 ? Math.floor(Math.ceil(left) / 60) + ":" + String(Math.ceil(left) % 60).padStart(2, "0") : "時間到") + "</span>"; };
-    $("bar").innerHTML = '<div class="teamtabs">' + ids.map((id) => '<button type="button" class="' + (id === cur ? "on" : "") + '" data-tm="' + id + '"><b>' + esc(id) + tcd(id) + "</b>" + esc(UI.team(id).name) + "<small>" + esc(tabInfo(s, id)) + "</small></button>").join("") + "</div>";
+    $("bar").innerHTML = '<div class="teamtabs">' + ids.map((id) => '<button type="button" class="' + (id === cur ? "on" : "") + '" data-tm="' + id + '"><b>' + esc(id) + tcd(id) + "</b>" + esc(UI.team(id).name) + "<small>" + esc(tabInfo(s, id)) + "</small>" + UI.certTagHTML(s, id) + "</button>").join("") + "</div>";
     return UI.jbcCardHTML(s, cur, { station: auth.station, now: new Date() });
   }
   function subView(s) {
@@ -188,7 +193,7 @@
     render();
   }
   if (WANT && S.stationOf(D, WANT) && (!auth || auth.station !== WANT)) showLogin();   // 帶了別的崗位進來：先停在登入畫面讓他按「開始計分」
-  else if (auth && station()) render(); else showLogin();
+  else if (auth && station()) { render(); brief(true); } else showLogin();
   refresh();
   (function loop() { setTimeout(async () => { await refresh(); loop(); }, 15000 + Math.random() * 10000); })();
   window.addEventListener("online", refresh);
