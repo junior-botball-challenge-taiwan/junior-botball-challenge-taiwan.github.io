@@ -127,15 +127,15 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
   var session = null, gen = 0;
 
   // ---------- 12/1 賽事主辦：依崗位先看自己組別的題目＋判法 ----------
-  // 頁碼＝裁判訓練圖文版 PDF 第幾頁（p01.jpg…；12/02 加 p24–26＝新秀／進階／高手神秘題得分示意圖，放最後不動前面頁號）；崗位對組別照 roles.js 的 short（J01–J28 上午／下午各一組）。
+  // 頁碼＝裁判訓練圖文版 PDF 第幾頁（p01.jpg…；12/02 加神秘題得分示意圖，緊接在各級神秘題頁後面：p18 新秀、p22 進階、p26 高手）；崗位對組別照 roles.js 的 short（J01–J28 上午／下午各一組）。
   // 題目內容（每頁重點、評分表練習）只從後台登入後拿（session.guide），這個檔只放頁碼和組別名稱。
   var TRAINING_URL = window.TRAINING_URL || "../taichung-1213-judge-training/";
   var COMMON_JBC = [1, 2, 10, 11, 12, 13, 14], COMMON_TASK = [1, 2];
   // video＝題庫 Google 文件各組分頁最後的「示範影片說明」（協會 YouTube 頻道，12/1 晚賽事主辦：先看影片有概念再看題目）
   var G = {
-    X: { name: "新秀", rule: "新秀", pages: [15, 16, 17, 24], common: COMMON_JBC, intro: "jbc", video: "XcgaKplTOW0" },
-    J: { name: "進階", rule: "進階", pages: [18, 19, 20, 25], common: COMMON_JBC, intro: "jbc", video: "rzZvKoOqfXc" },
-    G: { name: "高手", rule: "高手", pages: [21, 22, 23, 26], common: COMMON_JBC, intro: "jbc", video: "A7tAc8qbnEA" },
+    X: { name: "新秀", rule: "新秀", pages: [15, 16, 17, 18], common: COMMON_JBC, intro: "jbc", video: "XcgaKplTOW0" },
+    J: { name: "進階", rule: "進階", pages: [19, 20, 21, 22], common: COMMON_JBC, intro: "jbc", video: "rzZvKoOqfXc" },
+    G: { name: "高手", rule: "高手", pages: [23, 24, 25, 26], common: COMMON_JBC, intro: "jbc", video: "A7tAc8qbnEA" },
     QA: { name: "啟蒙 A", rule: "啟蒙A", pages: [3], common: COMMON_TASK, intro: "task", video: "6hnOAm2cFpo" },
     QB: { name: "啟蒙 B", rule: "啟蒙B", pages: [4, 5], common: COMMON_TASK, intro: "task", video: "TzMl9sNkXkM" },
     QC: { name: "啟蒙 C", rule: "啟蒙C", pages: [6, 7], common: COMMON_TASK, intro: "task", video: "DoWu43IZQIc" },
