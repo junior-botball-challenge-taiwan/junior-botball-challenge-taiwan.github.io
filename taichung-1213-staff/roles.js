@@ -12,7 +12,7 @@ window.EVENT = {
 // 主辦指定且已有人：{ id: "暱稱" }（要和 Code.gs 的 FIXED 一致）；11/8 賽事主辦：組長 G1、G2
 window.FIXED = {"14": "勤益-愉珊", "15": "國軍-友睿", "17": "勤益-建豪", "18": "勤益-昀蓁", "19": "勤益-渂蓁"};
 // 主辦指定、還沒定人（不開放認領）
-window.RESERVED = [1];
+window.RESERVED = [1, 54];
 // 已排定的說明（組長／好友同組）
 window.FIXED_TAG = {"14": "好友同組・已幫你排好", "15": "好友同組・已幫你排好", "17": "好友同組・已幫你排好", "18": "好友同組・已幫你排好", "19": "好友同組・已幫你排好"};
 // 好友同組保留的連續裁判位置（只有這些暱稱能認領；要和 Code.gs 的 TEAMS 一致）
@@ -184,7 +184,7 @@ window.ROLES = [
   ],
   "need": [
    "熟悉所有組別規則",
-   "主辦單位指定（不從招募名單出）"
+   "主辦單位指定"
   ],
   "watch": [
    "裁判團最終決議為準；決定後寫進爭議紀錄表",
@@ -2705,6 +2705,44 @@ window.ROLES = [
    "<a href=\"https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.oa5yxqd2dmdp\" target=\"_blank\" rel=\"noopener\">題庫規則：啟蒙C 分頁</a>",
    "<a href=\"https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.3lncqjww4m33\" target=\"_blank\" rel=\"noopener\">題庫規則：探索A 分頁</a>",
    "<a href=\"https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.f4g9488nehxq\" target=\"_blank\" rel=\"noopener\">題庫規則：探索B 分頁</a>"
+  ]
+ },
+ {
+  "id": 54,
+  "code": "R02",
+  "title": "裁判長",
+  "short": "全場判決最後決定、爭議處理、時間控制、巡場（取代小組長）",
+  "group": "裁判長",
+  "am": [
+   "08:00–08:15 主持工作會報，點名確認裁判全員到齊",
+   "08:15–08:50 巡場，確認大螢幕計時器、牛皮紙袋（題目、神秘題密封信封、領據、2 個碼錶）、計分系統都正常；依代號發牛皮紙袋給各 JBC 裁判",
+   "09:30 宣布計時開始（以大螢幕計時器為準）；10:00（第 30 分鐘）請大會主持人廣播開放神秘題，各 JBC 裁判聽到廣播才拆自己袋裡的<b>密封信封</b>（裁判長不另外發題；下午 14:30 同樣做法）",
+   "比賽中巡場：處理裁判提出的爭議，當場決定並記錄；裁判要上廁所時請機動裁判（上午 L1、L2、相撲備用台裁判）代班",
+   "11:00–11:20 跟大會計分台核對：計分系統每一筆都已由小朋友按過確認、沒有漏輸入",
+   "11:20–11:45 簽核獲獎名單；11:45–12:15 跟組長一起看 6 個分區頒獎背景"
+  ],
+  "pm": [
+   "13:45–14:00 下午開場說明；主持循線抽籤（圈數 2–5、每圈秒數 10–30）",
+   "比賽中巡場、處理爭議、確認相撲決賽與循線結果；代班請 J28、JM、JM2、JM3（下午機動裁判）",
+   "15:30–16:00 跟大會計分台核對：計分系統每一筆都已由小朋友按過確認、沒有漏輸入",
+   "16:00–16:30 簽核下午獲獎名單，交給主辦核心人員頒獎"
+  ],
+  "bring": [
+   "手機、行動電源",
+   "規則全文（紙本或手機）",
+   "爭議紀錄表（大會提供）"
+  ],
+  "need": [
+   "熟悉所有組別規則",
+   "主辦單位指定"
+  ],
+  "watch": [
+   "裁判團最終決議為準；決定後寫進爭議紀錄表",
+   "全場計時不暫停"
+  ],
+  "read": [
+   "<a href=\"https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.24zxd1dnbc7u\" target=\"_blank\" rel=\"noopener\">題庫規則：組隊說明 分頁</a>",
+   "<a href=\"https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.2jsjgw97z0tc\" target=\"_blank\" rel=\"noopener\">題庫規則：任務說明 分頁</a>"
   ]
  }
 ];
