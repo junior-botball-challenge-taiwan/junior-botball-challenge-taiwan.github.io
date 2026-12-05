@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="score.css">
 </head>
 <body>
-<div class="demo" id="demoNote" hidden>示範模式：裁判密碼 1213；資料只存在這台裝置</div>
+<div class="demo" id="demoNote" hidden>示範模式：手機號碼欄輸入 1213；資料只存在這台裝置</div>
 <header class="top">
   <div class="wrap">
     <p class="kicker">JBC 開放挑戰 台中站 2026/12/13・裁判計分</p>
@@ -18,10 +18,10 @@
 </header>
 <main class="wrap">
   <section class="login" id="login" hidden>
-    <p class="mute">選你負責的崗位（看裁判分配表），輸入裁判密碼。</p>
+    <p class="mute">選你負責的崗位（看裁判分配表），輸入你自己的手機號碼（報名工作人員時留的那支）。</p>
     <label class="lbl">崗位<select id="station"></select></label>
     <label class="lbl">你的名字（可不填）<input id="nick" maxlength="20" placeholder="例：王小明"></label>
-    <label class="lbl">裁判密碼<input id="pw" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <label class="lbl">你的手機號碼<input id="pw" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09 開頭 10 碼"></label>
     <button type="button" id="loginBtn">開始計分</button>
     <p class="msg" id="loginMsg"></p>
   </section>
@@ -75,7 +75,7 @@
   }
   $("loginBtn").addEventListener("click", async () => {
     const req = { action: "score.login", judge: $("pw").value, station: $("station").value, nick: $("nick").value.trim() };
-    if (!req.station || !req.judge) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "請選崗位、輸入裁判密碼"; return; }
+    if (!req.station || !req.judge) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "請選崗位、輸入你的手機號碼"; return; }
     $("loginBtn").disabled = true; $("loginMsg").className = "msg"; $("loginMsg").textContent = "確認中…";
     try {
       const r = await API.post(req);
