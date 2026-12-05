@@ -301,7 +301,7 @@
       const miss = Array.from(tr.querySelectorAll("[data-abm]")).filter((x) => x.checked).map((x) => Number(x.dataset.abm));
       saveAndRender([{ key: "absent:" + id, payload: on || miss.length ? { on, miss } : null }]);
     } else if (b.dataset.csv) {
-      UI.download(b.dataset.csv, R.exportCSV(D, st)[b.dataset.csv]);
+      UI.download(API.demo ? b.dataset.csv.replace(".csv", "_測試資料.csv") : b.dataset.csv, R.exportCSV(D, st)[b.dataset.csv]);   // 12/5：示範模式的檔名標「測試資料」，大螢幕頒獎投影片看到就產成「_示範」版
     } else if (b.id === "dlState") {
       const t = new Date(), stamp = t.getFullYear() + UI.pad(t.getMonth() + 1) + UI.pad(t.getDate()) + "_" + UI.pad(t.getHours()) + UI.pad(t.getMinutes());
       UI.download("計分網站原始資料_" + stamp + ".json", JSON.stringify({ ok: true, now: t.toISOString(), state: st }, null, 1), "application/json");
