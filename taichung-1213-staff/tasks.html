@@ -187,6 +187,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     if (c === "JM") return full("JBC 機動裁判（隨時要接手任何一組）", "JBC 場地裁判");   // 12/1 晚賽事主辦：也要有相撲、循線
     if (c === "R") return { sess: [Object.assign({ when: "全天", label: "裁判長：全部組別" }, all), { when: "全天", kind: "sumo" }, { when: "全天", kind: "line" }], st: { 全天: "SUB" }, quiz: "JBC 場地裁判" };
     if (c === "S" && n >= 1 && n <= 15) return { sess: [{ when: "上午、下午", kind: "sumo" }], st: { 上午: n <= 11 ? "S:am:" + n : "SUB", 下午: "S:pm:" + n }, quiz: "相撲" };
+    if (c === "L" && n === 2) return { sess: [{ when: "上午", kind: "jbc", groups: ["G"] }, { when: "下午", kind: "line" }], st: { 上午: "A28", 下午: "L" }, quiz: "循線＋JBC 場地裁判" };   // 12/5 第 14 輪：L2 上午改判原 J28 的 M55
     if (c === "L" && n >= 1 && n <= 2) return { sess: [Object.assign({ when: "上午", label: "JBC 機動裁判" }, all), { when: "下午", kind: "line" }], st: { 上午: "SUB", 下午: "L" }, quiz: "循線＋JBC 場地裁判" };
     if (c === "Y") return full("幼兒組組長：全部組別（下午主要管啟蒙、探索）", "JBC 場地裁判");
     return null;
