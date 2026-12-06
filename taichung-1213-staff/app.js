@@ -29,10 +29,11 @@
   const TRAINING_URL = window.TRAINING_URL || "../taichung-1213-judge-training/";   // 同一個網域：登入資料用 sessionStorage 帶過去（電話不放網址）
   const LOGIN_KEY = "jbc1213-staff-login";
   const TRACK_LABEL = { "JBC 場地裁判": "JBC 場地裁判", "相撲": "相撲裁判", "循線": "循線裁判", "共同": "共同須知" };
-  // 崗位 → 測驗類別（要和 Code.gs 的 trackOfRole_ 一致）：J、JM＝JBC 場地裁判；S＝相撲；L＝循線；其他＝共同
-  const trackOf = (code) => /^J/.test(code) ? "JBC 場地裁判" : /^S/.test(code) ? "相撲" : /^L/.test(code) ? "循線" : "共同";
+  // 崗位 → 測驗類別（要和 Code.gs 的 trackOfRole_ 一致）：J、JM＝JBC 場地裁判；S、G（相撲小組長）＝相撲；L＝循線；其他＝共同
+  const trackOf = (code) => /^J/.test(code) ? "JBC 場地裁判" : /^[SG]/.test(code) ? "相撲" : /^L/.test(code) ? "循線" : "共同";
   // 11/20 晚賽事主辦：L1、L2（上午 JBC 機動、下午循線）循線＋JBC 場地裁判兩種都要考（要和 Code.gs 的 tracksOfRole_ 一致）
-  const tracksOf = (code) => (/^L/.test(code) ? [trackOf(code), "JBC 場地裁判"] : [trackOf(code)]);
+  // 12/6 賽事主辦（第 16 輪）：G1、G2 改相撲小組長（管相撲區＋循線賽道）→ 相撲＋循線兩種都要考
+  const tracksOf = (code) => (/^L/.test(code) ? [trackOf(code), "JBC 場地裁判"] : /^G/.test(code) ? ["相撲", "循線"] : [trackOf(code)]);
   let me = null;   // 登入後：{ nickname, roleId, code, roleName, track, tracks, assigned, quiz, quizzes, allPass }
   const withFixed = (c) => (ASSIGN ? { ...(c || {}) } : { ...(c || {}), ...FIXED });
   const GROUP_COLOR = window.GROUP_COLOR || {};
@@ -233,7 +234,7 @@
     }
     return '<div class="row arrange"><div class="row-head">' +
       '<span class="num star">★</span><div class="row-title"><span class="title">' + ARRANGE_NAME + '</span>' +
-      '<span class="short">哪裡都可以！由主辦單位幫你安排崗位：派你去任何一個裁判位置，或當機動人員、當天由組長隨時派任務（可多人）</span></div>' +
+      '<span class="short">哪裡都可以！由主辦單位幫你安排崗位：派你去任何一個裁判位置，或當機動人員、當天由大會服務台隨時派任務（可多人）</span></div>' +
       '<span class="badge free">' + a.length + " 人</span></div>" +
       (a.length ? '<p class="names">' + a.map(esc).join("、") + "</p>" : "") +
       actionHTML(ARRANGE, null) +
@@ -245,9 +246,9 @@
   const GTABS = [
     { key: "jbc", name: "JBC 場地裁判", has: (r) => /^J\d/.test(r.code) },
     { key: "jm", name: "JBC 機動裁判", has: (r) => /^JM/.test(r.code) },
-    { key: "sumo", name: "相撲裁判", has: (r) => /^S\d/.test(r.code) },
+    { key: "sumo", name: "相撲裁判", has: (r) => /^[SG]\d/.test(r.code) },   // 12/6 第 16 輪：G1、G2 相撲小組長放在相撲
     { key: "line", name: "循線裁判", has: (r) => /^L\d/.test(r.code) },
-    { key: "lead", name: "組長與大會", has: (r) => !/^[JSL]/.test(r.code) },
+    { key: "lead", name: "組長與大會", has: (r) => !/^[JSLG]/.test(r.code) },
     { key: "mob", name: ARRANGE_NAME, mobile: true },
   ];
   let gtab = "jbc", gtabMe = null, gHit = "";
@@ -314,7 +315,7 @@
   function rowMap(key) {
     const p = POS[key] || {}, s = mapSess[key] || (p.am ? "am" : "pm"), pins = p[s] || [];
     return '<div class="mapbox">' + tabsHTML("msess", key, s) +
-      (pins.length ? "" : '<p class="row-hint">這個時段沒有固定位置（機動或支援，聽裁判長／組長調度）</p>') +
+      (pins.length ? "" : '<p class="row-hint">這個時段沒有固定位置（機動或支援，聽裁判長／大會服務台調度）</p>') +
       mapHTML(s, pins) + '<p class="row-hint">紅點＝你的位置（' + (s === "am" ? "上午" : "下午") + '）。圖上的「判」是 JBC 裁判桌，相撲台、循線賽道在下方。</p></div>';
   }
   // 11/8 賽事主辦：整張場地圖放大、每個位置直接顯示誰（已排定／已認領的暱稱），字也放大
