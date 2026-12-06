@@ -173,6 +173,8 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
     // 12/1 賽事主辦：機動人員組、組長 G1／G2、大會協助 F1、幼兒組組長 Y1 → 全部組別＋相撲＋循線（當天題目全部看）
     var full = function (label, quiz) { return { sess: [Object.assign({ when: "全天", label: label }, all), { when: "全天", kind: "sumo" }, { when: "全天", kind: "line" }], st: { 全天: "SUB" }, quiz: quiz }; };
     if (rn === "機動人員組") return full("機動人員組（可能臨時頂替裁判）：全部組別", "JBC 場地裁判");
+    // 12/6 第 16 輪賽事主辦：G1、G2 改相撲小組長（管相撲＋循線，考相撲＋循線）
+    if (/^G\d/.test(rn)) return { sess: [{ when: "全天", kind: "sumo" }, { when: "全天", kind: "line" }], st: { 全天: "SUB" }, quiz: "相撲＋循線" };
     if (/^(G|F)\d/.test(rn)) return full(rn.replace(/^[A-Z]+\d+\s*/, "") + "：全部組別", "共同");
     if (rn === "緊急頂替裁判") return full("緊急頂替裁判（看裁判長派你去哪一組）", "JBC 場地裁判");   // 12/1 晚賽事主辦：也要有相撲、循線
     if (!m) return null;
@@ -185,7 +187,7 @@ window.GUIDE_PUBLIC = {"sumo": [{"title": "相撲：場地與回合", "items": [
         st: { 上午: "A" + pad(n), 下午: pm ? "P" + pad(n) : "SUB" }, quiz: "JBC 場地裁判" };
     }
     if (c === "JM") return full("JBC 機動裁判（隨時要接手任何一組）", "JBC 場地裁判");   // 12/1 晚賽事主辦：也要有相撲、循線
-    if (c === "R") return { sess: [Object.assign({ when: "全天", label: "裁判長：全部組別" }, all), { when: "全天", kind: "sumo" }, { when: "全天", kind: "line" }], st: { 全天: "SUB" }, quiz: "JBC 場地裁判" };
+    if (c === "R") return { sess: [Object.assign({ when: "全天", label: "裁判長：JBC 賽場全部組別（相撲、循線歸相撲小組長）" }, all)], st: { 全天: "SUB" }, quiz: "JBC 場地裁判" };
     if (c === "S" && n >= 1 && n <= 15) return { sess: [{ when: "上午、下午", kind: "sumo" }], st: { 上午: n <= 11 ? "S:am:" + n : "SUB", 下午: "S:pm:" + n }, quiz: "相撲" };
     if (c === "L" && n === 2) return { sess: [{ when: "上午", kind: "jbc", groups: ["G"] }, { when: "下午", kind: "line" }], st: { 上午: "A28", 下午: "L" }, quiz: "循線＋JBC 場地裁判" };   // 12/5 第 14 輪：L2 上午改判原 J28 的 M55
     if (c === "L" && n >= 1 && n <= 2) return { sess: [Object.assign({ when: "上午", label: "JBC 機動裁判" }, all), { when: "下午", kind: "line" }], st: { 上午: "SUB", 下午: "L" }, quiz: "循線＋JBC 場地裁判" };
