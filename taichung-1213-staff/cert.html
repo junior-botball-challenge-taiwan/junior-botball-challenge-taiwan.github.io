@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#12355b">
+<meta name="robots" content="noindex, nofollow">
 <title>JBC 1213 證書分袋查詢</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -54,7 +55,13 @@ header h1{font-size:17px;margin:0;color:#12355b;flex:1}
 .pad button:active,.pre button:active{background:#d7e2ee}
 .pad .fn{font-size:17px;background:#dde4ec}
 /* 場地小地圖 */
-.mapbox{margin-top:12px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 1px 4px #0002}
+.msw button{font:inherit;font-size:14px;padding:3px 12px;border:1px solid #b9c2cc;background:#fff;color:#12355b;margin-left:4px;border-radius:12px}
+.msw button.on{background:#12355b;color:#fff;border-color:#12355b}
+.mhint{font-size:12px;color:#8a6200;margin:0 2px 5px}
+.nav{display:flex;gap:8px;margin-top:8px}
+.nav button{flex:1;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0;background:#12355b;color:#fff;font-weight:700}
+.nav button.sec{background:#cfd6dd;color:#1d2733}
+.mapbox{margin-top:8px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 1px 4px #0002}
 .maph{display:flex;justify-content:space-between;font-size:13px;color:#5e6b78;margin:0 2px 6px}
 .stage{background:#e8e0d0;color:#6d4c41;text-align:center;font-size:12px;border-radius:6px;padding:3px;margin-bottom:5px}
 .grid{display:grid;grid-template-columns:1fr 1fr 14px 1fr 1fr 1fr 1fr;gap:4px}
@@ -74,13 +81,14 @@ footer{font-size:12px;color:#8a96a3;margin-top:12px;line-height:1.6}
 <header><h1>JBC 1213 證書 → 裁判紙袋</h1><span class="prog" id="prog"></span></header>
 <div class="tabs"><button data-s="全部" class="on">全部</button><button data-s="上午">上午</button><button data-s="下午">下午</button><span style="flex:1"></span><button id="todo">還沒放的</button></div>
 
+<div class="mapbox"><div class="maph"><span id="mapt">場地位置</span><span class="msw"><button data-m="上午">上午</button><button data-m="下午">下午</button></span></div><div class="mhint">點裁判格子 → 下面列出他全部的證書袋，可以照順序一格一格放</div><div class="stage">▲ 頒獎舞台</div><div class="grid" id="grid"></div><div class="door">門 ▼</div></div>
+
 <div class="inrow"><input id="disp" placeholder="點下方組別＋數字，或打隊號／隊名" autocomplete="off" autocapitalize="characters" enterkeyhint="search"></div>
 <div id="res"><div class="empty">例：證書上寫 <b>X-012H</b> → 點「X」再點「1」「2」<br>答案馬上出現：哪位裁判、第幾袋、在場地哪一格</div></div>
 
 <div class="pre" id="pre"></div>
 <div class="pad" id="pad"></div>
 
-<div class="mapbox"><div class="maph"><span id="mapt">場地位置</span><span>點格子看那位裁判全部的袋子</span></div><div class="stage">▲ 頒獎舞台</div><div class="grid" id="grid"></div><div class="door">門 ▼</div></div>
 <footer>資料＝裁判袋產生器（跟紙袋標籤 A05-6 同一份）。「已放好」只記在這支手機上。只有 2 題基礎題都過的隊伍，裁判頒獎時才拆證書袋。</footer>
 
 <script>
@@ -90,7 +98,7 @@ const PRE=[["X","新秀"],["J","進階"],["G","高手"],["TA","探索A"],["TB","
 const SC={"上午":"#d9480f","下午":"#3f6fb5"};
 const KEY="jbc1213_certbag_done";
 let done=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"));
-let sess="全部",pre="",dig="",view=null,todo=false;
+let sess="全部",pre="",dig="",view=null,todo=false,mapS="上午";
 // 索引：前綴+數字 → 隊（同前綴數字不重複）；正規化隊號 → 隊
 const BY={},NORM={};
 for(const t of TEAMS){BY[t.p+"|"+t.n]=t;NORM[t.c.replace(/-/g,"")]=t;}
@@ -105,7 +113,8 @@ $("#pad").addEventListener("pointerdown",e=>{const b=e.target.closest("button");
   if(b.dataset.d!==undefined){if(!pre){flash("先點上面的組別（X、J、G…）");return;}dig=(dig.length>=3?"":dig)+b.dataset.d;}
   else if(b.dataset.f==="bs")dig=dig.slice(0,-1);else{dig="";pre="";$("#disp").value="";}
   $("#disp").value="";go();});
-document.querySelectorAll(".tabs button[data-s]").forEach(b=>b.onclick=()=>{sess=b.dataset.s;document.querySelectorAll(".tabs button[data-s]").forEach(x=>x.classList.toggle("on",x===b));go();});
+document.querySelectorAll(".msw button").forEach(b=>b.onclick=()=>{mapS=b.dataset.m;map(mapS);});
+document.querySelectorAll(".tabs button[data-s]").forEach(b=>b.onclick=()=>{sess=b.dataset.s;if(sess!=="全部")mapS=sess;document.querySelectorAll(".tabs button[data-s]").forEach(x=>x.classList.toggle("on",x===b));go();});
 $("#todo").onclick=()=>{todo=!todo;$("#todo").classList.toggle("on",todo);pre="";dig="";$("#disp").value="";go();};
 $("#disp").addEventListener("input",()=>{pre="";dig="";todo=false;$("#todo").classList.remove("on");go();});
 $("#disp").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur();});
@@ -160,8 +169,14 @@ function showJudge(v){
   const j=JUDGES.find(x=>x.s===v.s&&x.jc===v.jc);
   const ts=TEAMS.filter(t=>t.s===v.s&&t.jc===v.jc);
   $("#res").innerHTML=`<div class="r-top"><span class="r-team" style="color:${j.color}">${j.h}</span><span class="r-sess" style="background:${SC[j.s]}">${j.s}</span><span style="font-size:14px;color:#5e6b78">${j.g}${j.note?"（"+j.note+"）":""}</span></div>
-  <div class="r-pos" style="margin:2px 0 4px">📍 第 ${j.band} 區・左起第 ${j.col} 欄｜證書 ${ts.length} 袋（點一列＝已放好）</div>`+rows(ts);
+  <div class="r-pos" style="margin:2px 0 4px">📍 第 ${j.band} 區・左起第 ${j.col} 欄｜證書 ${ts.length} 袋（點一列＝已放好）</div>`+rows(ts)+
+  `<div class="nav"><button class="sec" id="pv">◀ 上一位</button><button id="nx">下一位 ▶</button></div>`;
   bindRows(()=>showJudge(v));map(v.s,v.jc);
+  const order=JUDGES.filter(x=>x.s===v.s).sort((a,b)=>a.band-b.band||a.col-b.col),k=order.indexOf(j);
+  const step=d=>{const n=order[k+d];if(!n)return;view={s:n.s,jc:n.jc};go();$("#res").scrollIntoView({behavior:"smooth",block:"start"});};
+  $("#pv").disabled=k===0;$("#nx").disabled=k===order.length-1;
+  if(k===0)$("#pv").style.opacity=.4;if(k===order.length-1){$("#nx").textContent="本場最後一位";$("#nx").style.opacity=.5;}
+  $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
 }
 
 function rows(ts){return `<div class="list">`+ts.map(t=>`<div class="li ${done.has(t.c)?"ok":""}" data-c="${t.c}"><span class="ck">✓</span><b style="color:${t.color}">${t.c}</b><span class="n">${esc(t.tn)}</span><span style="font-size:14px">${t.h}</span><span class="bg">袋${t.b}</span></div>`).join("")+`</div>`;}
@@ -176,8 +191,9 @@ function showList(ts,title){
 
 // 場地小地圖：第 1–5 區 × 左起第 1–6 欄（第 2、3 欄中間是走道）
 function map(s,hit,set){
-  s=s||(sess==="全部"?"上午":sess);
+  s=s||(sess==="全部"?mapS:sess);mapS=s;
   $("#mapt").textContent=s+"場 場地位置";
+  document.querySelectorAll(".msw button").forEach(b=>b.classList.toggle("on",b.dataset.m===s));
   const js=JUDGES.filter(j=>j.s===s);let h="";
   for(let b=1;b<=5;b++){
     h+=`<div class="zone">第 ${b} 區</div>`;
@@ -191,7 +207,7 @@ function map(s,hit,set){
     }
   }
   $("#grid").innerHTML=h;
-  document.querySelectorAll("#grid .cell[data-j]").forEach(el=>el.onclick=()=>{view={s:el.dataset.s,jc:el.dataset.j};pre="";dig="";$("#disp").value="";go();window.scrollTo({top:0,behavior:"smooth"});});
+  document.querySelectorAll("#grid .cell[data-j]").forEach(el=>el.onclick=()=>{view={s:el.dataset.s,jc:el.dataset.j};pre="";dig="";$("#disp").value="";go();$("#res").scrollIntoView({behavior:"smooth",block:"start"});});
 }
 function prog(){const a=TEAMS.filter(inS);$("#prog").textContent=`已放好 ${a.filter(t=>done.has(t.c)).length}/${a.length}`;}
 go();
