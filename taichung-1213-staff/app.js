@@ -7,6 +7,8 @@
   const ARRANGE_JOB = ["比賽前有夥伴退出時，馬上頂上他的崗位", "當天現場收拾道具、協助場地復原"];
   const FIXED = window.FIXED || {};                         // 主辦指定且已有人：{ id: 暱稱 }（組長）
   const RESERVED = new Set((window.RESERVED || []).map(String)); // 主辦指定、還沒有人：不開放認領
+  // 12/6 賽事主辦：不排人但有人兼的崗位（J28 上午由 L2 兼判、JM2 由 JM、JM3 負責）不寫「空缺」，顯示兼的人、不開放認領
+  const COVER = window.COVER || {};
   const FIXED_NAMES = new Set(Object.values(FIXED));
   // 11/8 賽事主辦：好友同組保留的連續裁判位置（只有那組好友能認領，那組好友也只在自己的保留位認領）
   const TEAMS = window.TEAMS || [];
@@ -43,12 +45,14 @@
   let claimMsg = null;   // 我的崗位卡上的認領結果訊息
   const roleName = (id) => { if (String(id) === ARRANGE) return ARRANGE_NAME; const r = byId[String(id)]; return r ? r.code + " " + r.title : ""; };
   const pad = (n) => String(n).padStart(2, "0");
+  const coverWho = (id) => { const c = COVER[String(id)]; if (!c) return ""; const cl = state.claims || {};
+    const ns = c.by.map((b) => { const r = byId[String(b)]; return (r ? r.code + " " : "") + (cl[String(b)] || ""); }).filter((x) => x.trim()); return (ns.length ? ns.join("、") + "（" : "（") + c.text + "）"; };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const strip = (t) => String(t).replace(/<[^>]+>/g, "");
 
   let state = { open: false, openAt: EV.openAt, offset: 0, nicknames: [], claims: {}, arrange: [], loaded: false };
   const selfOn = () => ASSIGN && state.selfClaim !== false;   // 後台 GET 回 selfClaim:false 就關掉（回到全部由大會安排）
-  const isVacant = (id) => state.loaded && !!byId[String(id)] && !state.claims[String(id)] && !RESERVED.has(String(id));
+  const isVacant = (id) => state.loaded && !!byId[String(id)] && !state.claims[String(id)] && !RESERVED.has(String(id)) && !COVER[String(id)];
   const vacantRoles = () => ROLES.filter((r) => isVacant(r.id));
   const canSelfClaim = () => selfOn() && state.loaded && !!me && !me.assigned && !(state.arrange || []).includes(me.nickname);
   let filter = "全部", query = "";
@@ -194,6 +198,7 @@
     if (ASSIGN) {
       if (takenBy) return '<div class="act"><span class="who">✔ ' + esc(takenBy) + "（大會安排）" + quizTag(takenBy, key) + "</span>" + friendTag(takenBy) + "</div>";
       if (RESERVED.has(key)) return '<div class="act"><span class="who">主辦單位指定</span></div>';
+      if (COVER[key]) return '<div class="act"><span class="who">✔ ' + esc(coverWho(key)) + "</span></div>";
       if (!selfOn() || !state.loaded) return '<div class="act"><span class="who">大會安排中</span></div>';
       const exp = EXP_ONLY.has(key) ? "（限有賽事經驗者）" : "";
       if (canSelfClaim()) return '<div class="act"><span class="who vac">空缺・可認領' + exp + '</span><button type="button" class="small" data-act="selfclaim" data-key="' + key + '">我要認領這格（' + esc(me.nickname) + "）</button></div>";
@@ -274,7 +279,7 @@
       const zone = tab.key === "jbc" ? ((r.am[0] || "").match(/第 ?\d+ ?區/) || [""])[0] : "";
       const head = zone && zone !== lastZone ? '<li class="gzone">' + esc(zone.replace(/\s/g, "")) + "</li>" : "";
       if (zone) lastZone = zone;
-      const who = n ? esc(n) + mark(n) + friendTag(n) : RESERVED.has(id) ? '<span class="gv">主辦單位指定</span>' : '<span class="gv">空缺</span>';
+      const who = n ? esc(n) + mark(n) + friendTag(n) : RESERVED.has(id) ? '<span class="gv">主辦單位指定</span>' : COVER[id] ? '<span class="gv">' + esc(coverWho(id)) + "</span>" : '<span class="gv">空缺</span>';
       return head + '<li class="gi' + (n && (n === myNick || n === gHit) ? " hit" : "") + '" data-nick="' + esc(n) + '">' +
         '<span class="num" style="background:' + (GROUP_COLOR[r.group] || "#555") + '">' + esc(r.code) + "</span>" +
         '<span class="gn">' + who + '</span><span class="gs">' + esc(r.short) + "</span>" +
@@ -318,7 +323,7 @@
     const tags = ROLES.map((r) => {
       const p = (POS[String(r.id)] || {})[bigSess]; if (!p || !/^(J\d|S\d|L\d)/.test(r.code)) return "";
       const who = cl[String(r.id)] || "", fixed = !!FIXED[String(r.id)] && !ASSIGN, fg = who && FRIEND_OF[who];
-      const empty = ASSIGN ? (RESERVED.has(String(r.id)) ? "主辦指定" : selfOn() && state.loaded ? "空缺" : "安排中") : "可認領";
+      const empty = ASSIGN ? (RESERVED.has(String(r.id)) ? "主辦指定" : COVER[String(r.id)] ? esc(coverWho(r.id)) : selfOn() && state.loaded ? "空缺" : "安排中") : "可認領";
       return '<span class="tag-pin' + (who ? (fixed ? " fixed" : " taken") : "") + (fg ? " fr" : "") + '" style="left:' + p[0][0] + "%;top:" + p[0][1] + "%" + (fg ? ";--fg:" + fg.color : "") + '" data-act="goto" data-code="' + esc(r.code) + '">' +
         "<b>" + esc(r.code) + "</b>" + (who ? "<i>" + esc(who) + "</i>" : "<i>" + empty + "</i>") + (fg ? "<em>" + esc(fg.label) + "</em>" : "") + "</span>";
     }).join("");
@@ -341,7 +346,7 @@
   function roleRow(r) {
     const key = String(r.id), who = state.claims[key], t = teamOfRole(key);
     const ftag = (window.FIXED_TAG || {})[key] || "";
-    const badge = ASSIGN ? (who ? ["taken", "已安排"] : RESERVED.has(key) ? ["taken", "主辦指定"] : selfOn() && state.loaded ? ["free", "空缺・可認領"] : ["free", "安排中"]) : FIXED[key] && ftag.indexOf("好友") === 0 ? ["team", "好友・已排好"] : FIXED[key] || RESERVED.has(key) ? ["taken", "主辦指定"] : who ? ["taken", "已認領"] : t >= 0 ? ["team", "好友保留"] : EXP_ONLY.has(key) ? ["team", "限有賽事經驗者"] : ["free", "可認領"];
+    const badge = ASSIGN ? (who ? ["taken", "已安排"] : RESERVED.has(key) ? ["taken", "主辦指定"] : COVER[key] ? ["taken", "已安排"] : selfOn() && state.loaded ? ["free", "空缺・可認領"] : ["free", "安排中"]) : FIXED[key] && ftag.indexOf("好友") === 0 ? ["team", "好友・已排好"] : FIXED[key] || RESERVED.has(key) ? ["taken", "主辦指定"] : who ? ["taken", "已認領"] : t >= 0 ? ["team", "好友保留"] : EXP_ONLY.has(key) ? ["team", "限有賽事經驗者"] : ["free", "可認領"];
     const hasMap = !!POS[key];
     return '<div class="row' + (who ? " is-taken" : "") + '" id="row-' + esc(r.code) + '"><div class="row-head">' +
       '<span class="num" style="background:' + (GROUP_COLOR[r.group] || "#555") + '">' + esc(r.code) + "</span>" +
