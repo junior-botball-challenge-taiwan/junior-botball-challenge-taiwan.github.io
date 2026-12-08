@@ -337,3 +337,10 @@ button.huge { width: 100%; padding: 22px 8px; font-size: 21px; margin: 8px 0; }
 .kidbox .kidno { background: #fff; color: var(--err); border: 2px solid var(--err); font-size: 18px; padding: 12px; }
 .kidbox button:disabled { opacity: .5; }
 .card.team .fh { flex-wrap: wrap; align-items: center; } .card.team .fh .tag { white-space: nowrap; }
+
+/* 12/8 理事長：隊名後顯示 單位・教練・隊員（common.js whoHTML）。名字不斷行、名字之間可換行，手機不撐破表格；大螢幕字放大 */
+.tbl td small.who { white-space: normal; overflow-wrap: anywhere; }
+small.who .nm { white-space: nowrap; }
+small.who .sep { color: #9aa5b1; margin: 0 1px; }
+body.tv .tbl small.who { font-size: 17px; color: #46525e; }
+@media (max-width: 560px) { .tbl small.who { display: block; font-size: 12.5px; line-height: 1.45; margin-top: 1px; } }

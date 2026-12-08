@@ -18,7 +18,14 @@ window.JBC_UI = (function () {
   function teamHTML(id, o) {
     const t = team(id);
     if (!id) return '<span class="mute">（待產生）</span>';
-    return '<b class="code">' + esc(id) + "</b> " + (t ? '<span class="tn">' + esc(t.name) + "</span>" + (o && o.unit ? ' <small class="unit">' + esc(t.unit) + "</small>" : "") : "");
+    return '<b class="code">' + esc(id) + "</b> " + (t ? '<span class="tn">' + esc(t.name) + "</span>" + (o && o.unit ? " " + whoHTML(t) : "") : "");
+  }
+  // 12/8 理事長：隊名後面依序顯示 單位・教練・隊員（只放姓名）；人名不斷行、名字之間與長單位名可以換行（手機不撐破表格）
+  function whoHTML(t) {
+    const nm = (s) => '<span class="nm">' + esc(s) + "</span>";
+    const list = (label, a) => (a.length ? '<span class="nm">' + label + " " + esc(a[0]) + "</span>" + a.slice(1).map((x) => "、" + nm(x)).join("") : "");
+    const seg = [t.unit ? '<span class="u">' + esc(t.unit) + "</span>" : "", list("教練", String(t.coach || "").split("、").filter(Boolean)), list("隊員", t.members || [])].filter(Boolean);
+    return '<small class="unit who">' + seg.join('<span class="sep">・</span>') + "</small>";
   }
   const teamText = (id) => { const t = team(id); return esc(id || "—") + (t ? " " + esc(t.name) : ""); };
   const groupsBy = (pred) => D.order.filter((gk) => pred(D.groups[gk]));
