@@ -389,3 +389,8 @@ body.tv .tbl small.who { font-size: 17px; color: #46525e; }
 .ldone button.on::before { content: "✓ "; }
 /* 12/10 循線所有按鈕按下後 1 秒保護：這 1 秒內其他按鈕變淡（大按鈕不變，免得選手以為壞掉） */
 body.tapguard #lineRun button:not(.lrbig), body.tapguard button[data-act^="le-"] { opacity: .5; }
+/* 12/10 循線練習模式：不計成績，橘色標示跟正式分清楚 */
+button.prac { background: #fff7ed; color: #9a3412; border: 2px dashed #f97316; font-weight: 700; }
+.lrbox.prac { outline: 4px dashed #f97316; outline-offset: -4px; }
+.lrprac { margin: 0 0 .4em; padding: .35em .6em; background: #f97316; color: #fff; font-weight: 800; font-size: 1.25rem; text-align: center; border-radius: 8px; letter-spacing: .08em; }
+.btnrow:has(> .prac) { grid-auto-flow: row; }
