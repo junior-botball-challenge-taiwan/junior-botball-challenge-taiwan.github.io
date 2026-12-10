@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#120d3d">
+<title>JBC 頒獎主持人手卡</title>
+<!--
+  JBC 頒獎主持人手卡（Host Teleprompter）— 單一檔案、免安裝、免編譯
+  ・要改台詞、頒獎順序、連線網址：只改下面 <script> 最上方的 CONFIG 區。
+  ・樣式用純 CSS（沒有用 Tailwind CDN）：會場斷網時畫面一樣完整，開啟也更快。
+  ・資料結構（MOCK 與正式連線轉換後都長這樣）：
+      { groups: { 組別代號: { name, count, warnings:[字串], results:[ { rank, issuer, teams:[ {id,name,unit,coach,members:[]} ] } ] } } }
+-->
+<style>
+:root{
+  --bg1:#1A1450; --bg2:#0c0930; --card:#231a6e; --card2:#2d2285; --line:#4a3fa8;
+  --gold:#F4C542; --gold2:#F4D06F; --lav:#D8D2F2; --white:#ffffff; --red:#ff5d6c; --redbg:#4a0d1f;
+  --green:#3ddc84; --orange:#ff9f2e; --silver:#d9dde6; --bronze:#e0a26a;
+  --fs:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  background:radial-gradient(ellipse at top,var(--bg1),var(--bg2) 70%) fixed;color:var(--white);
+  display:grid;grid-template-rows:auto auto 1fr auto auto;height:100dvh;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+button,select{font:inherit;color:inherit}
+/* ---------- 頂部列 ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px calc(8px) 12px;padding-top:max(8px,env(safe-area-inset-top));background:rgba(8,6,32,.85);border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:10px 16px;font-size:18px;font-weight:700;color:var(--lav);cursor:pointer;min-height:48px}
+.seg button.on{background:var(--gold);color:#1a1450}
+.jump{flex:1 1 220px;min-width:180px;min-height:48px;font-size:18px;font-weight:700;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--white)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;min-height:40px}
+.chip.mock{background:var(--orange);color:#2a1300}
+.chip.ok{background:rgba(61,220,132,.16);color:var(--green);border:1px solid var(--green)}
+.chip.stale{background:rgba(255,159,46,.16);color:var(--orange);border:1px solid var(--orange)}
+.chip.err{background:var(--redbg);color:var(--red);border:1px solid var(--red)}
+.chip.loading{background:rgba(216,210,242,.12);color:var(--lav);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.chip.ok .dot{animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:48px;min-height:48px;font-size:22px;cursor:pointer}
+/* ---------- 進度 ---------- */
+.prog{padding:6px 14px 8px;background:rgba(8,6,32,.55)}
+.prog .txt{display:flex;justify-content:space-between;gap:12px;font-size:17px;color:var(--lav);font-weight:700}
+.prog .txt b{color:var(--gold);font-size:22px}
+.track{height:8px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .25s}
+/* ---------- 主畫面 ---------- */
+main{overflow-y:auto;overscroll-behavior:contain;padding:14px clamp(12px,3vw,32px) 24px;position:relative}
+.slide{max-width:1100px;margin:0 auto;animation:fade .12s ease-out}
+@keyframes fade{from{opacity:.75}to{opacity:1}}
+.flash{background:var(--orange);color:#2a1300;border-radius:14px;padding:12px 16px;font-size:calc(20px*var(--fs));font-weight:800;margin:0 auto 12px;max-width:1100px;display:none}
+.flash.show{display:block;animation:blink 1s 3}
+@keyframes blink{50%{opacity:.35}}
+body.is-mock .bar{border-top:6px solid var(--orange)}   /* 測試資料：頂端一條橘線＋右上橘色燈號 */
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.grp{font-size:calc(clamp(24px,4.2vw,44px)*var(--fs));font-weight:900;color:var(--gold)}
+.issuer{font-size:calc(16px*var(--fs));color:var(--lav);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.rankline{display:flex;align-items:center;gap:16px;margin:4px 0 12px}
+.medal{width:calc(clamp(64px,10vw,104px)*var(--fs));height:calc(clamp(64px,10vw,104px)*var(--fs));border-radius:50%;display:grid;place-items:center;font-size:calc(clamp(36px,6vw,60px)*var(--fs));font-weight:900;color:#1a1450;background:var(--lav);flex:none;box-shadow:0 0 0 5px rgba(255,255,255,.12)}
+.r1 .medal{background:var(--gold)} .r2 .medal{background:var(--silver)} .r3 .medal{background:var(--bronze)}
+.rankzh{font-size:calc(clamp(48px,9vw,96px)*var(--fs));font-weight:900;line-height:1.05;letter-spacing:.04em}
+.r1 .rankzh{color:var(--gold)}
+.tie{font-size:calc(clamp(20px,3vw,30px)*var(--fs));color:var(--orange);font-weight:900;border:2px solid var(--orange);border-radius:12px;padding:2px 10px}
+.team{background:linear-gradient(180deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,24px);margin-bottom:14px}
+.r1 .team{border-color:var(--gold)}
+.tname{font-size:calc(clamp(38px,7vw,76px)*var(--fs));font-weight:900;line-height:1.15;word-break:break-word}
+.unit{font-size:calc(clamp(22px,3.6vw,36px)*var(--fs));color:var(--lav);font-weight:700;margin-top:4px}
+.tid{font-size:calc(15px*var(--fs));color:var(--lav);opacity:.75;border:1px solid var(--line);border-radius:8px;padding:1px 8px;margin-left:8px;vertical-align:middle;font-weight:400}
+.people{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin-top:14px;align-items:baseline}
+.people dt{font-size:calc(clamp(16px,2.4vw,22px)*var(--fs));color:var(--gold2);font-weight:700;white-space:nowrap}
+.people dd{margin:0;font-size:calc(clamp(30px,5.2vw,52px)*var(--fs));font-weight:900;line-height:1.5}
+.nm{display:inline-block;background:rgba(255,255,255,.1);border-radius:10px;padding:0 .3em;margin:2px .12em;letter-spacing:.12em}
+.sep{color:var(--lav);opacity:.6}
+ruby{ruby-position:over} rt{font-size:.36em;color:var(--gold2);letter-spacing:0;font-weight:700}
+.script{background:#fdf8e6;color:#1a1450;border-radius:20px;padding:clamp(14px,2.4vw,24px);margin-top:6px;border-left:12px solid var(--gold)}
+.script h3{margin:0 0 6px;font-size:calc(16px*var(--fs));color:#6b5a14;letter-spacing:.2em}
+.script p{margin:0;font-size:calc(clamp(24px,3.8vw,38px)*var(--fs));line-height:1.75;font-weight:700}
+.script b{color:#a3000f}
+.script .k-team{color:#0b3fa8}
+.script .nm{background:rgba(26,20,80,.08)}
+.script rt{color:#a3000f}
+.warn{background:var(--redbg);border:2px solid var(--red);color:#ffd9dd;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:calc(18px*var(--fs));font-weight:700}
+.warn b{color:var(--red)}
+.warn li{margin:2px 0}
+.note{color:var(--lav);font-size:calc(17px*var(--fs));margin:10px 0}
+.hero{font-size:calc(clamp(40px,7.5vw,80px)*var(--fs));font-weight:900;color:var(--gold);line-height:1.15;margin:6px 0 4px}
+.sub{font-size:calc(clamp(20px,3.2vw,30px)*var(--fs));color:var(--lav);font-weight:700;margin-bottom:14px}
+.list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.list li{display:flex;gap:12px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:calc(clamp(18px,2.8vw,26px)*var(--fs));font-weight:700}
+.list li .n{color:var(--gold);min-width:4.2em}
+.list li .u{color:var(--lav);font-weight:400;font-size:.8em}
+.list li.dim{opacity:.55}
+.orders{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.orders li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:calc(clamp(18px,2.6vw,24px)*var(--fs));font-weight:700}
+.orders li i{color:var(--gold);font-style:normal;margin-right:6px}
+.pending{border:3px dashed var(--orange);border-radius:20px;padding:24px;text-align:center}
+.pending .hero{color:var(--orange)}
+/* ---------- 下一頁預告＋翻頁鈕 ---------- */
+.peek{padding:6px 16px;font-size:16px;color:var(--lav);background:rgba(8,6,32,.55);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek b{color:var(--gold2)}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(8,6,32,.92)}
+.nav button{min-height:clamp(64px,11vh,96px);border-radius:18px;border:0;font-size:clamp(22px,3.6vw,32px);font-weight:900;cursor:pointer}
+#prev{background:var(--card2);color:var(--lav);border:2px solid var(--line)}
+#next{background:var(--gold);color:#1a1450}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav button:active:not(:disabled){transform:scale(.98)}
+/* ---------- 設定 ---------- */
+dialog{background:#1c1560;color:var(--white);border:2px solid var(--line);border-radius:20px;padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 12px;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;font-size:18px}
+.row>span{min-width:6em;color:var(--lav)}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer;min-height:48px}
+.btn.on{background:var(--gold);color:#1a1450;border-color:var(--gold)}
+.btn.warnb{background:var(--orange);color:#2a1300;border-color:var(--orange)}
+.small{font-size:14px;color:var(--lav);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000c;color:#fff;padding:12px 18px;border-radius:12px;font-size:18px;font-weight:700;display:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{display:block}
+/* 手機（直式）：照唸稿排到隊伍資料前面，不用往下捲就能唸 */
+@media (max-width:560px){ .rk{display:flex;flex-direction:column} .rk .script{order:3;margin:0 0 12px} .rk .team{order:4} .rk .warn{order:2}
+  .tname{font-size:calc(34px*var(--fs))} .people dd{font-size:calc(28px*var(--fs))} .script p{font-size:calc(22px*var(--fs));line-height:1.7}
+  .rankzh{font-size:calc(48px*var(--fs))} .medal{width:calc(56px*var(--fs));height:calc(56px*var(--fs));font-size:calc(32px*var(--fs))}
+  .jump{order:5;flex-basis:100%} .bar .chip{margin-left:auto} .seg button{padding:8px 12px;font-size:16px} .chip{font-size:13px} .people{grid-template-columns:1fr} .people dt{margin-top:6px} }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="seg" id="sessionSeg" role="tablist" aria-label="場次"></div>
+  <select class="jump" id="jump" aria-label="組別快速跳轉"></select>
+  <span class="chip loading" id="status"><span class="dot"></span><span id="statusTxt">載入中</span></span>
+  <button class="iconbtn" id="openSettings" aria-label="設定">⚙</button>
+</header>
+<div class="prog"><div class="txt"><span id="progMain">—</span><span id="progGroup"></span></div><div class="track"><i id="progBar" style="width:0"></i></div></div>
+<main id="main"><div class="flash" id="flash"></div><div id="stage"></div></main>
+<div class="peek" id="peek"></div>
+<nav class="nav"><button id="prev" aria-label="上一頁">◀ 上一頁</button><button id="next" aria-label="下一頁">下一頁 ▶</button></nav>
+<div class="toast" id="toast"></div>
+
+<dialog id="settings">
+  <h2>設定</h2>
+  <div class="row"><span>資料來源</span><button class="btn" data-mode="mock">測試資料</button><button class="btn" data-mode="live">正式連線</button></div>
+  <div class="row"><span>難字注音</span><button class="btn" id="zyBtn">開</button></div>
+  <div class="row"><span>字級</span><button class="btn" id="fsDown">A－</button><b id="fsVal">100%</b><button class="btn" id="fsUp">A＋</button></div>
+  <div class="row"><span>畫面</span><button class="btn" id="fullBtn">全螢幕</button><button class="btn" id="resetPos">回到本場第一頁</button></div>
+  <div class="row" id="simRow"><span>測試即時更新</span><button class="btn warnb" id="simBtn">模擬後台改名次（本組 2、3 名互換）</button></div>
+  <p class="small">翻頁：左右方向鍵、PageUp／PageDown（簡報筆可用）、空白鍵、手指左右滑。<br>正式連線時，後台名次一改就自動更新，畫面停在原本這一頁；這一頁內容有變會跳橘色提醒。<br>注音只標「難字」和「破音字姓氏」，是自動產生的，賽前請先翻一遍核對。</p>
+  <div class="row"><button class="btn on" id="closeSettings">關閉</button></div>
+</dialog>
+<noscript><p style="padding:20px;font-size:22px">這個頁面需要開啟 JavaScript。</p></noscript>
+
+<script>
+"use strict";
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  CONFIG 設定區：現場要改什麼，只改這一區（下面的程式不用動）            ║
+   ╚══════════════════════════════════════════════════════════════════════╝ */
+const CONFIG = {
+
+  /* ① 資料來源 ─────────────────────────────────────────────────────────
+     true  ＝賽前測試：用下面內建的 MOCK_DATA 假資料，可以隨便翻、隨便按。
+     false ＝比賽當天：連線真實計分系統（設定在 ⑤ LIVE），名次一改畫面自動更新。
+     臨時切換不用改檔：網址後面加 ?live=1（正式）或 ?mock=1（測試），或按右上 ⚙ 切換。 */
+  USE_MOCK_DATA: true,
+  EVENT_TITLE: "JBC 開放挑戰－台中站",
+
+  /* ② 頒獎順序 ─────────────────────────────────────────────────────────
+     每一場的組別順序（用計分系統的組別代號）。要調順序：直接搬動陣列裡的代號。
+     "@代號" ＝特別頁（不唸名次，例如全體合照），內容寫在下面 SPECIAL_PAGES。
+     上午：相撲兩組先頒，再 JBC 六組（12/9 頁面清單；JBC 六組「目前先照由小到大排」，理事長還沒最後定）
+     下午：國小相撲 輕→中→重量級 → 國中循線 → 高中循線（只頒第二、第一名）→ 國小新秀 → 啟蒙・探索全體合照（12/10 理事長定案） */
+  SESSIONS: {
+    am: { label: "上午場", time: "11:45", groups: ["JSM", "HSM", "EJ", "EG", "JX", "JJ", "JG", "HX"] },
+    pm: { label: "下午場", time: "16:30", groups: ["ESL", "ESM", "ESH", "JL", "HL", "EX", "@photoQT"] },
+  },
+  SPECIAL_PAGES: {
+    photoQT: {
+      title: "啟蒙・探索 全體合照",
+      sub: "啟蒙 A・B・C、探索 A・B：不頒名次，5 組全部隊伍上台合照一次",
+      script: "接下來是我們最可愛的小小工程師！請啟蒙 A 組、B 組、C 組，還有探索 A 組、B 組的全部隊伍，一起到主舞台前，我們來一張全體大合照！大家掌聲歡迎！",
+    },
+  },
+  DEFAULT_SESSION: "auto",          // "am"、"pm"，或 "auto"（13:00 以前開上午場，之後開下午場）
+  RANK_ORDER: [5, 4, 3, 2, 1],      // 每組唸名次的順序：第五名先、第一名最後。要從第一名開始就改成 [1,2,3,4,5]
+  GROUP_RANKS: { HL: [2, 1] },      // 特定組別只頒某些名次（高中循線只頒第一、二名）
+  GROUP_NAME_OVERRIDE: {},          // 組別名稱想唸得不一樣，例：{ EJ: "國小組 進階組" }
+  GROUP_NOTE: {                     // 這組開場時多唸一句（不需要就刪掉那一行）
+    HL: "高中循線第一、二名由臺灣機器人教育聯盟頒發名次獎狀和獎盃。",
+  },
+  PRIZE: "獎盃",                    // 唸稿裡「請上台領〔獎盃〕」
+  GROUP_PRIZE: {},                  // 某組獎品不同，例：{ HL: "獎盃和名次獎狀" }
+  DEFAULT_ISSUER: "臺中市政府教育局", // 假資料沒寫頒發單位時顯示這個
+
+  /* ③ 唸稿模板 ─────────────────────────────────────────────────────────
+     {變數} 會自動換成資料；[[ ... ]] 是「可省略段」：裡面的變數只要有一個是空的，整段就不唸。
+     可用變數：
+       全部頁：{session} 場次、{event} 賽事名稱
+       封面頁：{time} 時間、{order} 頒獎組別順序
+       開場頁：{group} 組別、{count} 參賽隊數、{fromRank} {toRank} 從第幾名頒到第幾名、{note} GROUP_NOTE、{prize}
+       名次頁：{group} {rank}（例：第三名）{issuer} 頒發單位 {prize} {team} 隊名 {unit} 單位 {coach} 教練 {members} 選手
+       並列頁：{n} 並列隊數、{teams}＝每一隊套 tieItem 後用 tieJoin 串起來
+     想讓主持人不唸選手名字：把 single 裡的 [[選手 {members}！]] 刪掉即可。 */
+  SCRIPT: {
+    cover:      "現在是{session}最高潮的時刻——主舞台頒獎正式開始！感謝每一位選手今天的精彩表現。今天的頒獎順序是：{order}。每一組從第五名開始，最後是第一名！",
+    groupIntro: "接下來頒發「{group}」！本組共有 {count} 隊參賽。請「{group}」{fromRank}到{toRank}的教練，帶隊伍到主舞台前準備。[[{note}]]",
+    single:     "恭喜！獲得「{group}」{rank}的是——[[{unit}的]]「{team}」！[[指導教練 {coach}，]][[選手 {members}！]]請上台領{prize}，大家掌聲恭喜！",
+    tie:        "這個名次有 {n} 隊並列！獲得「{group}」並列{rank}的是——{teams}！請一起上台領{prize}，大家掌聲恭喜！",
+    tieItem:    "[[{unit}的]]「{team}」[[，指導教練 {coach}]][[，選手 {members}]]",
+    tieJoin:    "；還有",
+    pending:    "（主持人注意：「{group}」{rank}成績還沒確定，先不要唸，請聯絡計分台確認。）",
+    ending:     "恭喜所有得獎隊伍！請所有得獎隊伍上台，我們一起大合照！也謝謝今天所有辛苦的教練、裁判、志工與工作人員！",
+  },
+  NAME_JOIN: "、",                  // 選手名字之間的分隔
+
+  /* ④ 注音（降低唸錯）──────────────────────────────────────────────────
+     ZHUYIN：難字，出現在名字任何位置都標；ZHUYIN_SURNAME：破音字姓氏，只在名字第一個字標。
+     2026-12-10 由 JBC 1213 名單自動產生（Big5 常用字以外的字），讀音以臺灣慣用為準，賽前請人工核對；
+     念法不同直接改這裡，例："晟": "ㄕㄥˋ"。 */
+  ZHUYIN_DEFAULT: true,
+  ZHUYIN_SURNAME: { "曾": "ㄗㄥ", "單": "ㄕㄢˋ", "解": "ㄒㄧㄝˋ", "仇": "ㄑㄧㄡˊ", "區": "ㄡ", "查": "ㄓㄚ", "樂": "ㄩㄝˋ", "蓋": "ㄍㄜˇ",
+    "召": "ㄕㄠˋ", "尉": "ㄩˋ", "繁": "ㄆㄛˊ", "覃": "ㄑㄧㄣˊ", "員": "ㄩㄣˋ", "種": "ㄔㄨㄥˊ", "朴": "ㄆㄧㄠˊ", "冼": "ㄒㄧㄢˇ", "涂": "ㄊㄨˊ", "靳": "ㄐㄧㄣˋ", "闞": "ㄎㄢˋ", "甯": "ㄋㄧㄥˊ" },
+  ZHUYIN: {
+    "秝": "ㄌㄧˋ", "鈜": "ㄏㄨㄥˊ", "畇": "ㄩㄣˊ", "榤": "ㄐㄧㄝˊ", "翧": "ㄒㄩㄢ", "鈺": "ㄩˋ", "芮": "ㄖㄨㄟˋ", "倢": "ㄐㄧㄝˊ", "苡": "ㄧˇ", "嫙": "ㄒㄩㄢˊ",
+    "喆": "ㄓㄜˊ", "葳": "ㄨㄟ", "垛": "ㄉㄨㄛˇ", "菈": "ㄌㄚ", "亘": "ㄍㄣˋ", "燁": "ㄧㄝˋ", "蓁": "ㄓㄣ", "翊": "ㄧˋ", "叡": "ㄖㄨㄟˋ", "靚": "ㄐㄧㄥˋ",
+    "璇": "ㄒㄩㄢˊ", "銪": "ㄧㄡˇ", "劭": "ㄕㄠˋ", "竑": "ㄏㄨㄥˊ", "燊": "ㄕㄣ", "瑀": "ㄩˇ", "顗": "ㄧˇ", "溍": "ㄐㄧㄣˋ", "楢": "ㄧㄡˊ", "玹": "ㄒㄩㄢˊ",
+    "鎧": "ㄎㄞˇ", "婕": "ㄐㄧㄝˊ", "芃": "ㄆㄥˊ", "斌": "ㄅㄧㄣ", "寔": "ㄕˊ", "恒": "ㄏㄥˊ", "騏": "ㄑㄧˊ", "靓": "ㄐㄧㄥˋ", "熠": "ㄧˋ", "莀": "ㄔㄣˊ",
+    "鑫": "ㄒㄧㄣ", "珣": "ㄒㄩㄣˊ", "煒": "ㄨㄟˇ", "妘": "ㄩㄣˊ", "絜": "ㄐㄧㄝˊ", "澔": "ㄏㄠˋ", "栐": "ㄩㄥˇ", "暐": "ㄨㄟˇ", "淏": "ㄏㄠˋ", "濙": "ㄧㄥˊ",
+    "忻": "ㄒㄧㄣ", "娀": "ㄙㄨㄥ", "淯": "ㄩˋ", "旻": "ㄇㄧㄣˊ", "蕎": "ㄑㄧㄠˊ", "瑄": "ㄒㄩㄢ", "関": "ㄍㄨㄢ", "啓": "ㄑㄧˇ", "紘": "ㄏㄨㄥˊ", "琂": "ㄧㄢˊ",
+    "偲": "ㄙ", "玠": "ㄐㄧㄝˋ", "葝": "ㄑㄧㄥˊ", "暟": "ㄎㄞˇ", "晟": "ㄔㄥˊ", "皊": "ㄌㄧㄥˊ", "瑋": "ㄨㄟˇ", "緖": "ㄒㄩˋ", "昰": "ㄕˋ", "温": "ㄨㄣ", "郅": "ㄓˋ",
+    "柏": "ㄅㄛˊ",
+  },
+
+  /* ⑤ 正式連線（USE_MOCK_DATA: false 時才用）────────────────────────────
+     MODE 三選一：
+       "poll"      ＝每隔 INTERVAL_MS 抓一次後台（JBC 1213 計分系統＝Google Apps Script，預設就是這個，已可直接用）
+       "websocket" ＝後台主動推資料（填 WEBSOCKET.URL；伺服器每次推一份完整資料，格式見 Live.websocket 的註解）
+       "firebase"  ＝Firebase Realtime Database 監聽（填 FIREBASE.config 與 path）
+     換成別的計分系統：改 API_URL；若回傳格式不同，只要改 Live.fromJbcState() 這一個轉換函式。 */
+  LIVE: {
+    MODE: "poll",
+    POLL: {
+      // JBC 1213 計分後台（= 工作人員系統 config.js 的 API_URL）。GET ?score=1 是公開唯讀，不需要密碼。
+      API_URL: "https://script.google.com/macros/s/AKfycbxqwDneFvCJpHPVS3rGxwkf269p5ssf0zaZVb-sYeBHt2OErVGANjj_ePr1gdVHNrStUw/exec",
+      QUERY: "score=1",
+      INTERVAL_MS: 8000,            // 幾毫秒抓一次（8 秒；Apps Script 每次約 1–3 秒，不要低於 5000）
+      TIMEOUT_MS: 15000,
+    },
+    // 名次計算直接用計分網站同一套程式（名單 data.js＋規則 rules.js），跟計分台「頒獎名單」算出來一模一樣。
+    // 這個手卡放在計分網站同一個 repo 時，可改成相對路徑 "../score/"。
+    ENGINE: {
+      BASE: "https://junior-botball-challenge-taiwan.github.io/taichung-1213-staff/score/",
+      FILES: ["data.js", "rules.js"],
+    },
+    INCLUDE_KINDS: ["edu", "rank"],  // 上台頒的獎：edu＝教育局第一～五名、rank＝聯盟名次（高中循線）。優勝 win／佳作 merit 不上台
+    WEBSOCKET: { URL: "" },          // 例："wss://score.example.com/awards"
+    FIREBASE: {                      // 例：{ apiKey:"…", authDomain:"…", databaseURL:"https://xxx.firebaseio.com", projectId:"…" }
+      config: null,
+      path: "jbc1213/awards",
+      SDK: "https://www.gstatic.com/firebasejs/10.12.2/",
+    },
+  },
+
+  /* ⑥ 畫面 ───────────────────────────────────────────────────────────── */
+  UI: {
+    FONT_SCALE: 1,                  // 預設字級（1＝100%）；現場也可以在 ⚙ 調
+    CHANGE_FLASH_MS: 10000,         // 這一頁被後台改到時，橘色提醒顯示幾毫秒
+    RECENT_CHANGE_MS: 180000,       // 組別選單標「剛更新」多久（3 分鐘）
+    KEEP_SCREEN_ON: true,           // 平板／手機不自動關螢幕（瀏覽器支援才有效）
+  },
+};
+
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  MOCK_DATA 賽前測試假資料（人名、隊名、單位全部是虛構的）               ║
+   ║  每隊一個字串："隊名|單位|指導教練|選手1、選手2"；[名次, 字串]           ║
+   ║  同名次寫兩筆＝並列（國小進階組示範第三名並列，所以沒有第四名）           ║
+   ╚══════════════════════════════════════════════════════════════════════╝ */
+const MOCK_DATA = {
+    JSM: { name: "國中遙控相撲 中量級", count: 13, results: [[1,"未來工程師9|藍海科技教育中心|靳彤睿|吳禹燊、邱承芮"],[2,"脈衝小隊|松林國中|劉恩蓁|陳妍恩、洪澔彤"],[3,"旋風小子7|松林國中|單澔宇|邱昕禹、邱燊恩"],[4,"極光號|星河程式工坊|王甯燊|王蓁沛"],[5,"鳳凰號|青楓科學教室|單詠翊|楊澔承、曾柏宥"]] },
+    HSM: { name: "高中遙控相撲 中量級", count: 10, results: [[1,"螺絲釘聯盟|向陽機器人學苑|單恩蓁|許品宇、邱燊安"],[2,"未來工程師|光華國中|張晴芮|靳承希"],[3,"追風者|星河程式工坊|涂彤安|蔡安昕"],[4,"鋼鐵企鵝5|星河程式工坊|涂亦澔|林安承、郭澔睿"],[5,"彩虹機器人|白鷺高中|郭柏翊|林沛晴"]] },
+    JG: { name: "國中高手組", count: 13, results: [[1,"星際探險隊1|雲杉國小|蔡亦禹|張詠晴、陳甯玹"],[2,"未來工程師6|向陽機器人學苑|邱宇喆|單玹芮、陳詠恩、郭承彤"],[3,"閃電小隊7|雲杉國小|吳承恩|洪柏甯、鄭昕柏"],[4,"彩虹機器人7|星河程式工坊|張甯品|許睿承、黃柏叡"],[5,"齒輪兄弟9|星河程式工坊|曾翊芮|李彤恩、曾翊品"]] },
+    EG: { name: "國小高手組", count: 8, results: [[1,"彩虹機器人1|楓橋創客基地|許翊品|李宇沛、許詠昕、許昕彤"],[2,"鋼鐵企鵝|青楓科學教室|許沛宥|謝喆蓁、靳昕宥、鄭禹昕"],[3,"齒輪兄弟7|雲杉國小|林喆宇|劉玹安、涂妍喆"],[4,"飛躍青蛙8|楓橋創客基地|曾承昕|張澔蓁、李妍沛"],[5,"齒輪兄弟6|雲杉國小|王恩晴|王叡燊、劉恩睿、邱彤昕"]] },
+    JJ: { name: "國中進階組", count: 13, results: [[1,"黑熊特攻隊|星河程式工坊|吳玹詠|吳晴燊、李澔承、蔡亦恩"],[2,"藍鯨號4|翠谷國小|許燊甯|許睿喆、李昕宥、鄭昕燊"],[3,"旋風小子|松林國中|許睿燊|劉品安、楊禹亦、郭希宇"],[4,"追風者9|曙光高中|洪甯宇|許芮昕、陳玹妍、張甯希"],[5,"銀河守護者4|楓橋創客基地|邱安玹|蔡昕翊、許蓁燊"]] },
+    EJ: { name: "國小進階組", count: 37, results: [[1,"閃電小隊2|雲杉國小|李澔玹|曾澔蓁、蔡甯睿"],[2,"旋風小子6|雲杉國小|陳澔承|謝柏柏、楊叡希、許燊妍"],[3,"小火箭3|雲杉國小|涂亦承|鄭芮宥、單澔希、許蓁亦"],[3,"脈衝小隊1|星河程式工坊|陳詠沛|李睿澔、陳睿宇、洪燊睿"],[5,"脈衝小隊9|青楓科學教室|曾希翊|吳宇安、李禹蓁、吳詠翊"]] },
+    HX: { name: "高中新秀組", count: 6, warnings: ["（示範）計分台的警示會顯示在這裡，例如「同分待秤重」「預賽未完成」；看到就先確認再唸"], results: [[1,"齒輪兄弟|青楓科學教室|郭安恩|陳澔睿、洪玹妍、吳蓁晴"],[2,"旋風小子8|松林國中|李芮安|郭睿晴、楊睿禹"],[3,"飛躍青蛙|青楓科學教室|洪品玹|洪芮宇、靳恩甯、靳叡叡"],[4,"智慧方塊|楓橋創客基地|劉玹芮|李燊芮、洪昕承"],[5,"智慧方塊9|光華國中|劉甯承|涂禹昕、謝燊妍、洪希亦"]] },
+    JX: { name: "國中新秀組", count: 28, results: [[1,"雷霆戰隊3|松林國中|洪喆燊|郭彤禹、邱晴芮、李恩玹"],[2,"飛躍青蛙3|白鷺高中|許燊品|郭喆彤、劉品喆、黃妍希"],[3,"鳳凰號2|向陽機器人學苑|張安彤|靳澔柏、吳宇宥、蔡安叡"],[4,"飛躍青蛙6|向陽機器人學苑|李叡沛|單妍安、曾禹芮、洪禹希"],[5,"銀河守護者|白鷺高中|洪宇柏|王昕希、許沛恩、郭昕承"]] },
+    ESH: { name: "國小遙控相撲 重量級", count: 10, results: [[1,"藍鯨號|星河程式工坊|洪安安|王翊禹、林承宥、李彤蓁"],[2,"星際探險隊9|星河程式工坊|王芮彤|洪承昕、黃禹燊、王宇妍"],[3,"鋼鐵企鵝1|光華國中|楊宇甯|涂妍宥、單晴喆"],[4,"小火箭4|松林國中|劉禹沛|吳昕昕、吳翊昕"],[5,"小火箭6|星河程式工坊|涂甯喆|單喆翊、邱玹希"]] },
+    ESM: { name: "國小遙控相撲 中量級", count: 10, results: [[1,"彩虹機器人4|翠谷國小|楊彤承|邱宇柏、楊睿希、邱宥昕"],[2,"星際探險隊|晨星實驗國小|黃承燊|郭亦玹、陳叡睿、靳柏詠"],[3,"陀螺儀5|向陽機器人學苑|邱昕喆|劉品希、蔡叡彤、吳安品"],[4,"極光號8|翠谷國小|楊恩品|楊沛宥、涂恩沛、黃澔宥"],[5,"銀河守護者6|白鷺高中|曾晴彤|涂睿沛、單昕昕、邱蓁承"]] },
+    ESL: { name: "國小遙控相撲 輕量級", count: 10, results: [[1,"雷霆戰隊|青楓科學教室|郭蓁蓁|陳希沛、黃宥詠"],[2,"陀螺儀8|晨星實驗國小|吳喆睿|靳喆宇、郭叡蓁"],[3,"脈衝小隊8|向陽機器人學苑|郭希品|張品妍、曾澔玹"],[4,"脈衝小隊6|光華國中|林芮妍|張沛柏"],[5,"追風者6|松林國中|靳彤柏|陳宇澔"]] },
+    JL: { name: "國中循線競速", count: 16, results: [[1,"彩虹機器人5|翠谷國小|楊甯蓁|林柏彤、林睿宥、王恩宥"],[2,"脈衝小隊3|松林國中|單沛翊|張希甯、謝睿蓁"],[3,"未來工程師4|翠谷國小|曾禹睿|涂沛蓁、張晴禹"],[4,"閃電小隊|光華國中|李宥承|靳詠希、楊燊詠、靳澔安"],[5,"鋼鐵企鵝2|晨星實驗國小|李昕芮|謝柏叡、劉玹品"]] },
+    HL: { name: "高中循線競速", count: 2, issuer: "臺灣機器人教育聯盟", results: [[1,"藍鯨號2|星河程式工坊|劉承甯|黃燊宥、涂承昕、郭沛亦"],[2,"閃電小隊9|星河程式工坊|張恩叡|郭沛蓁、洪芮玹、林芮恩"]] },
+    EX: { name: "國小新秀組", count: 49, results: [[1,"銀河守護者7|向陽機器人學苑|吳妍宥|謝宇宥、蔡宥亦、邱昕宥"],[2,"鳳凰號1|晨星實驗國小|謝恩恩|涂妍叡、陳宥喆、林恩睿"],[3,"陀螺儀7|松林國中|劉晴叡|張恩喆、張詠蓁、張禹宥"],[4,"極光號2|向陽機器人學苑|張彤睿|單燊安、劉宥禹"],[5,"鋼鐵企鵝6|晨星實驗國小|許叡甯|郭澔叡、靳翊彤、涂宇妍"]] },
+};
+
+/* ======================================================================
+   以下是核心程式：一般不用改。
+   ====================================================================== */
+const RANK_ZH = ["", "第一名", "第二名", "第三名", "第四名", "第五名", "第六名", "第七名", "第八名", "第九名", "第十名"];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("jbcHost." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("jbcHost." + k, JSON.stringify(v)); } catch (e) {} },
+};
+const hhmmss = (t) => new Date(t).toLocaleTimeString("zh-TW", { hour12: false });
+
+const App = {
+  mode: "mock",       // "mock" | "live"
+  data: null,         // 正規化後的資料（見檔頭說明）
+  sig: "",            // 整份資料的指紋，沒變就不重畫
+  session: "am",
+  deck: [],
+  slideId: null,
+  shownSig: {},       // 每一頁上次顯示時的內容指紋，用來偵測「這一頁被改了」
+  changedAt: {},      // 組別 → 最近一次被後台改到的時間
+  zhuyin: true,
+  fs: 1,
+  status: { kind: "loading", at: 0, msg: "" },
+};
+
+/* ---------------- 資料來源：測試資料 ---------------- */
+const Mock = {
+  normalize(src) {
+    const groups = {};
+    Object.keys(src).forEach((gk) => {
+      const g = src[gk], byRank = {};
+      g.results.forEach(([rank, row], i) => {
+        const [name, unit, coach, members] = String(row).split("|");
+        const r = (byRank[rank] = byRank[rank] || { rank, issuer: g.issuer || CONFIG.DEFAULT_ISSUER, teams: [] });
+        r.teams.push({ id: gk + "-" + String(900 + i + 1), name: name || "", unit: unit || "", coach: coach || "",
+          members: members ? members.split(/[、,，]/).map((s) => s.trim()).filter(Boolean) : [] });
+      });
+      groups[gk] = { name: g.name, count: g.count, warnings: g.warnings || [], results: Object.values(byRank) };
+    });
+    return { groups, updatedAt: Date.now() };
+  },
+  start(onData, onStatus) {
+    this.cur = this.normalize(MOCK_DATA);
+    onStatus("mock");
+    onData(this.cur);
+  },
+  // 模擬「後台改名次」：把目前這組的第 2、3 名互換，看手卡會不會停在原頁並跳提醒
+  simulate(gk, onData) {
+    const d = JSON.parse(JSON.stringify(this.cur)), g = d.groups[gk];
+    if (!g) return false;
+    const a = g.results.find((r) => r.rank === 2), b = g.results.find((r) => r.rank === 3);
+    if (!a || !b || a.teams.length > 1 || b.teams.length > 1) return false;
+    const t = a.teams; a.teams = b.teams; b.teams = t;
+    d.updatedAt = Date.now();
+    this.cur = d;
+    onData(d);
+    return true;
+  },
+};
+
+/* ---------------- 資料來源：正式連線 ----------------
+   onData(正規化資料)：有新資料就呼叫；onStatus("ok"|"error"|"loading", 訊息)：更新右上角連線燈號。 */
+const Live = {
+  start(onData, onStatus) {
+    const cached = store.get("lastLive", null);              // 先顯示上一次抓到的資料（重開頁面、斷網都不會空白）
+    if (cached && cached.groups) { onData(cached); onStatus("loading", "顯示 " + hhmmss(cached.updatedAt) + " 的資料，連線中…"); }
+    else onStatus("loading", "連線計分系統中…");
+    const save = (d) => { store.set("lastLive", d); onData(d); };
+    const mode = CONFIG.LIVE.MODE;
+    if (mode === "websocket") return this.websocket(save, onStatus);
+    if (mode === "firebase") return this.firebase(save, onStatus);
+    return this.poll(save, onStatus);
+  },
+
+  /* ① REST 輪詢（JBC 1213 預設）：GET {API_URL}?score=1 → { ok, now, state:{...} } → 用計分網站的 rules.js 算名次 */
+  poll(onData, onStatus) {
+    const P = CONFIG.LIVE.POLL;
+    const tick = async () => {
+      try {
+        await this.loadEngine();
+        const st = await this.fetchState();
+        onData(this.fromJbcState(window.JBC_DATA, st));
+        onStatus("ok");
+      } catch (e) {
+        onStatus("error", e.name === "AbortError" ? "連線逾時" : (e.message || "連線失敗"));
+      } finally {
+        setTimeout(tick, document.hidden ? P.INTERVAL_MS * 3 : P.INTERVAL_MS);   // 背景分頁降低頻率
+      }
+    };
+    tick();
+  },
+  async fetchState() {
+    const P = CONFIG.LIVE.POLL, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), P.TIMEOUT_MS);
+    try {
+      const url = P.API_URL + (P.API_URL.indexOf("?") >= 0 ? "&" : "?") + P.QUERY + "&t=" + Date.now();
+      const res = await fetch(url, { cache: "no-store", signal: ctl.signal });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.message || "後台回傳錯誤");
+      return j.state || {};
+    } finally { clearTimeout(tm); }
+  },
+  // 載入計分網站的 data.js、rules.js（只載一次）
+  loadEngine() {
+    if (window.JBC_DATA && window.JBC_RULES) return Promise.resolve();
+    if (this._engine) return this._engine;
+    const E = CONFIG.LIVE.ENGINE, v = Date.now();
+    this._engine = E.FILES.reduce((p, f) => p.then(() => new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.src = E.BASE + f + "?v=" + v;
+      s.onload = ok;
+      s.onerror = () => bad(new Error("計分程式 " + f + " 載入失敗（檢查網路或 ENGINE.BASE）"));
+      document.head.appendChild(s);
+    })), Promise.resolve()).catch((e) => { this._engine = null; throw e; });
+    return this._engine;
+  },
+  /* 把 JBC 計分系統的原始 state 轉成手卡用的正規化資料。
+     換別的計分系統時，只要改這個函式，讓它回傳同樣的 { groups:{...} } 格式即可。 */
+  fromJbcState(D, st) {
+    const R = window.JBC_RULES, groups = {}, warns = R.warnings(D, st);
+    const keys = [].concat(...Object.values(CONFIG.SESSIONS).map((s) => s.groups));
+    keys.forEach((gk) => {
+      const g = D.groups[gk]; if (!g) return;
+      const byRank = {};
+      R.groupAwards(D, st, gk).filter((a) => CONFIG.LIVE.INCLUDE_KINDS.indexOf(a.kind) >= 0).forEach((a) => {
+        const t = a.team || {};
+        const r = (byRank[a.rank] = byRank[a.rank] || { rank: a.rank, issuer: a.issuer, teams: [] });
+        r.teams.push({ id: a.id, name: t.name || a.id, unit: t.unit || "", coach: t.coach || "", members: t.members || [] });
+      });
+      groups[gk] = {
+        name: g.name,
+        count: (D.teams[gk] || []).filter((t) => !R.isAbsent(st, t.id)).length,
+        warnings: warns.filter((w) => w.gk === gk && w.level !== "info").map((w) => w.msg),
+        results: Object.values(byRank),
+      };
+    });
+    return { groups, updatedAt: Date.now() };
+  },
+
+  /* ② WebSocket：伺服器每次推一則 JSON。
+     推「正規化資料」{ groups:{...} } 就直接用；推 JBC 原始 { state:{...} } 就用 rules.js 算。 */
+  websocket(onData, onStatus) {
+    const url = CONFIG.LIVE.WEBSOCKET.URL;
+    if (!url) { onStatus("error", "沒有填 LIVE.WEBSOCKET.URL"); return; }
+    let wait = 1000;
+    const open = () => {
+      const ws = new WebSocket(url);
+      ws.onopen = () => { wait = 1000; onStatus("ok"); };
+      ws.onmessage = async (ev) => {
+        try {
+          const m = JSON.parse(ev.data);
+          if (m.groups) onData(Object.assign({ updatedAt: Date.now() }, m));
+          else if (m.state) { await this.loadEngine(); onData(this.fromJbcState(window.JBC_DATA, m.state)); }
+          onStatus("ok");
+        } catch (e) { onStatus("error", "資料格式錯誤"); }
+      };
+      ws.onclose = () => { onStatus("error", "WebSocket 斷線，" + Math.round(wait / 1000) + " 秒後重連"); setTimeout(open, wait); wait = Math.min(wait * 2, 30000); };
+    };
+    open();
+  },
+
+  /* ③ Firebase Realtime Database：監聽 FIREBASE.path，節點內容格式同 WebSocket（正規化資料或 {state}）。 */
+  async firebase(onData, onStatus) {
+    const F = CONFIG.LIVE.FIREBASE;
+    if (!F.config) { onStatus("error", "沒有填 LIVE.FIREBASE.config"); return; }
+    try {
+      const { initializeApp } = await import(F.SDK + "firebase-app.js");
+      const { getDatabase, ref, onValue } = await import(F.SDK + "firebase-database.js");
+      const db = getDatabase(initializeApp(F.config));
+      onValue(ref(db, F.path), async (snap) => {
+        const m = snap.val() || {};
+        if (m.groups) onData(Object.assign({ updatedAt: Date.now() }, m));
+        else if (m.state) { await this.loadEngine(); onData(this.fromJbcState(window.JBC_DATA, m.state)); }
+        onStatus("ok");
+      }, (err) => onStatus("error", err.message));
+    } catch (e) { onStatus("error", "Firebase 載入失敗：" + e.message); }
+  },
+};
+
+/* ---------------- 把資料排成一頁一頁 ---------------- */
+const isShown = (gk) => gk.charAt(0) === "@" ? !!CONFIG.SPECIAL_PAGES[gk.slice(1)] : !!(App.data && App.data.groups[gk]);
+const groupName = (gk) => gk.charAt(0) === "@" ? (CONFIG.SPECIAL_PAGES[gk.slice(1)] || {}).title || gk : CONFIG.GROUP_NAME_OVERRIDE[gk] || ((App.data && App.data.groups[gk]) || {}).name || gk;
+function buildDeck(session) {
+  const S = CONFIG.SESSIONS[session], deck = [{ id: "cover", type: "cover" }];
+  S.groups.forEach((gk) => {
+    if (gk.charAt(0) === "@") { if (CONFIG.SPECIAL_PAGES[gk.slice(1)]) deck.push({ id: gk, type: "special", key: gk.slice(1) }); return; }
+    const g = App.data && App.data.groups[gk];
+    if (!g) return;
+    const ranks = CONFIG.GROUP_RANKS[gk] || CONFIG.RANK_ORDER;
+    deck.push({ id: gk + ":intro", type: "intro", gk, ranks });
+    ranks.forEach((rank) => {
+      const res = g.results.find((r) => r.rank === rank);
+      if (res) return deck.push({ id: gk + ":r" + rank, type: "rank", gk, rank, res });
+      const covered = g.results.some((r) => r.rank < rank && r.rank + r.teams.length - 1 >= rank);   // 被前面的並列名次佔掉
+      if (covered || rank > g.count) return;
+      deck.push({ id: gk + ":r" + rank, type: "pending", gk, rank });
+    });
+  });
+  deck.push({ id: "ending", type: "ending" });
+  return deck;
+}
+// 某一頁內容的指紋：內容沒變就不提醒
+function slideSig(sl) {
+  const g = sl.gk && App.data.groups[sl.gk];
+  if (sl.type === "rank") return JSON.stringify(sl.res);
+  if (sl.type === "intro") return JSON.stringify([g.count, g.warnings, g.results]);
+  return sl.type;
+}
+
+/* ---------------- 文字與名字 ---------------- */
+// 一個人的名字：獨立一塊＋難字注音
+function person(name) {
+  if (!name) return "";
+  const cs = Array.from(String(name));
+  return '<span class="nm">' + cs.map((c, i) => {
+    const z = App.zhuyin && ((i === 0 && CONFIG.ZHUYIN_SURNAME[c]) || CONFIG.ZHUYIN[c]);
+    return z ? "<ruby>" + esc(c) + "<rt>" + esc(z) + "</rt></ruby>" : esc(c);
+  }).join("") + "</span>";
+}
+const people = (list) => (list || []).filter(Boolean).map(person).join('<span class="sep">' + esc(CONFIG.NAME_JOIN) + "</span>");
+// 套模板：{變數} 換成內容；[[ ]] 內有空變數就整段拿掉
+function fill(tpl, v) {
+  return String(tpl)
+    .replace(/\[\[([\s\S]*?)\]\]/g, (m, inner) => (inner.match(/\{(\w+)\}/g) || []).every((k) => { const x = v[k.slice(1, -1)]; return x != null && x !== ""; }) ? inner : "")
+    .replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : ""));
+}
+const B = (html, cls) => (html ? '<b class="' + (cls || "") + '">' + html + "</b>" : "");
+function teamVars(t) {
+  return { team: B(esc(t.name), "k-team"), unit: t.unit ? esc(t.unit) : "", coach: t.coach ? people(String(t.coach).split(/[、,，]/)) : "", members: people(t.members) };
+}
+function baseVars(sl) {
+  const S = CONFIG.SESSIONS[App.session];
+  const v = { session: esc(S.label), event: esc(CONFIG.EVENT_TITLE), time: esc(S.time) };
+  if (sl.gk) {
+    const g = App.data.groups[sl.gk];
+    Object.assign(v, { group: B(esc(groupName(sl.gk))), count: esc(g.count), prize: esc(CONFIG.GROUP_PRIZE[sl.gk] || CONFIG.PRIZE), note: esc(CONFIG.GROUP_NOTE[sl.gk] || "") });
+  }
+  if (sl.rank) v.rank = B(esc(RANK_ZH[sl.rank] || "第 " + sl.rank + " 名"));
+  return v;
+}
+const scriptBox = (html) => '<section class="script"><h3>照 唸 稿</h3><p>' + html + "</p></section>";
+function warnBox(gk) {
+  const w = (App.data.groups[gk] || {}).warnings || [];
+  if (!w.length) return "";
+  return '<div class="warn"><b>計分台警示（先確認再唸）</b><ul>' + w.map((m) => "<li>" + esc(m) + "</li>").join("") + "</ul></div>";
+}
+
+/* ---------------- 每一種頁面長怎樣 ---------------- */
+const VIEWS = {
+  cover(sl) {
+    const S = CONFIG.SESSIONS[App.session], v = baseVars(sl);
+    const names = S.groups.filter(isShown).map(groupName);
+    v.order = names.map((n) => B(esc(n))).join(" → ");
+    return '<div class="sub">' + esc(CONFIG.EVENT_TITLE) + "</div>" +
+      '<div class="hero">' + esc(S.label) + " 主舞台頒獎</div>" +
+      '<div class="sub">' + esc(S.time) + "　共 " + S.groups.filter((gk) => gk.charAt(0) !== "@" && isShown(gk)).length + " 組，每組" + esc(RANK_ZH[CONFIG.RANK_ORDER[0]]) + "先頒</div>" +
+      '<ol class="orders">' + names.map((n, i) => "<li><i>" + (i + 1) + "</i>" + esc(n) + "</li>").join("") + "</ol>" +
+      scriptBox(fill(CONFIG.SCRIPT.cover, v));
+  },
+  intro(sl) {
+    const g = App.data.groups[sl.gk], v = baseVars(sl);
+    const first = sl.ranks[0], last = sl.ranks[sl.ranks.length - 1];
+    v.fromRank = esc(RANK_ZH[Math.max(first, last)]); v.toRank = esc(RANK_ZH[Math.min(first, last)]);
+    if (CONFIG.RANK_ORDER[0] < CONFIG.RANK_ORDER[CONFIG.RANK_ORDER.length - 1]) { const t = v.fromRank; v.fromRank = v.toRank; v.toRank = t; }
+    const rows = sl.ranks.map((rk) => {
+      const r = g.results.find((x) => x.rank === rk);
+      if (r) return "<li><span class='n'>" + esc(RANK_ZH[rk]) + (r.teams.length > 1 ? "（並列）" : "") + "</span><span>" + r.teams.map((t) => esc(t.name) + " <span class='u'>" + esc(t.unit) + "</span>").join("<br>") + "</span></li>";
+      const covered = g.results.some((x) => x.rank < rk && x.rank + x.teams.length - 1 >= rk);
+      return covered ? "" : "<li class='dim'><span class='n'>" + esc(RANK_ZH[rk]) + "</span><span>" + (rk > g.count ? "（本組隊數不足，沒有這個名次）" : "（成績尚未產生）") + "</span></li>";
+    }).join("");
+    return '<div class="meta"><span class="issuer">組別開場</span><span class="issuer">' + esc(CONFIG.SESSIONS[App.session].label) + "</span></div>" +
+      '<div class="hero">' + esc(groupName(sl.gk)) + "</div>" +
+      '<div class="sub">共 ' + esc(g.count) + " 隊參賽　頒發 " + v.fromRank + " → " + v.toRank + "　獎品：" + v.prize + "</div>" +
+      warnBox(sl.gk) + '<ul class="list">' + rows + "</ul>" + scriptBox(fill(CONFIG.SCRIPT.groupIntro, v));
+  },
+  rank(sl) {
+    const v = baseVars(sl), teams = sl.res.teams, tie = teams.length > 1;
+    let script;
+    if (tie) {
+      v.n = teams.length;
+      v.teams = teams.map((t) => fill(CONFIG.SCRIPT.tieItem, teamVars(t))).join(esc(CONFIG.SCRIPT.tieJoin));
+      script = fill(CONFIG.SCRIPT.tie, v);
+    } else script = fill(CONFIG.SCRIPT.single, Object.assign(v, teamVars(teams[0])));
+    return '<article class="rk r' + sl.rank + '">' +
+      '<div class="meta"><span class="grp">' + esc(groupName(sl.gk)) + '</span><span class="issuer">' + esc(sl.res.issuer || "") + "</span></div>" +
+      '<div class="rankline"><span class="medal">' + sl.rank + '</span><span class="rankzh">' + esc(RANK_ZH[sl.rank] || "第 " + sl.rank + " 名") + "</span>" + (tie ? '<span class="tie">' + teams.length + " 隊並列</span>" : "") + "</div>" +
+      warnBox(sl.gk) +
+      teams.map((t) => '<div class="team"><div class="tname">「' + esc(t.name) + "」</div>" +
+        '<div class="unit">' + esc(t.unit) + (t.id ? '<span class="tid">' + esc(t.id) + "</span>" : "") + "</div>" +
+        '<dl class="people">' + (t.coach ? "<dt>指導教練</dt><dd>" + people(String(t.coach).split(/[、,，]/)) + "</dd>" : "") +
+        (t.members && t.members.length ? "<dt>選手</dt><dd>" + people(t.members) + "</dd>" : "") + "</dl></div>").join("") +
+      scriptBox(script) + "</article>";
+  },
+  pending(sl) {
+    const v = baseVars(sl);
+    return '<div class="meta"><span class="grp">' + esc(groupName(sl.gk)) + "</span></div>" + warnBox(sl.gk) +
+      '<div class="pending"><div class="hero">' + esc(RANK_ZH[sl.rank]) + " 尚未產生</div>" +
+      '<p class="note">' + fill(CONFIG.SCRIPT.pending, v) + "</p>" +
+      '<p class="note">' + (App.mode === "live" ? "計分台一確認，這一頁會自動換成得獎隊伍。" : "") + "</p></div>";
+  },
+  special(sl) {
+    const P = CONFIG.SPECIAL_PAGES[sl.key];
+    return '<div class="meta"><span class="issuer">特別頁</span></div><div class="hero">' + esc(P.title) + '</div><div class="sub">' + esc(P.sub || "") + "</div>" + scriptBox(fill(P.script || "", baseVars(sl)));
+  },
+  ending(sl) {
+    return '<div class="hero">頒獎結束</div><div class="sub">' + esc(CONFIG.SESSIONS[App.session].label) + "　大合照</div>" + scriptBox(fill(CONFIG.SCRIPT.ending, baseVars(sl)));
+  },
+};
+function peekText(sl) {
+  if (!sl) return "已經是最後一頁";
+  if (sl.type === "cover") return "開場";
+  if (sl.type === "ending") return "結尾：大合照";
+  if (sl.type === "special") return CONFIG.SPECIAL_PAGES[sl.key].title;
+  const n = groupName(sl.gk);
+  if (sl.type === "intro") return n + "（組別開場）";
+  if (sl.type === "pending") return n + " " + RANK_ZH[sl.rank] + "（尚未產生）";
+  return n + " " + RANK_ZH[sl.rank] + "：" + sl.res.teams.map((t) => t.name).join("、");
+}
+
+/* ---------------- 畫面更新 ---------------- */
+const idx = () => Math.max(0, App.deck.findIndex((s) => s.id === App.slideId));
+function rebuild(fromData) {
+  const oldDeck = App.deck, oldIdx = oldDeck.findIndex((s) => s.id === App.slideId);
+  App.deck = buildDeck(App.session);
+  if (!App.deck.some((s) => s.id === App.slideId)) {
+    // 原本那頁不見了（例如名次變並列）：停在同組最接近的那一頁，不跳回第一頁
+    const old = oldDeck[oldIdx];
+    let to = null;
+    if (old && old.gk) to = App.deck.filter((s) => s.gk === old.gk && s.type !== "intro").sort((a, b) => Math.abs(a.rank - old.rank) - Math.abs(b.rank - old.rank))[0] || App.deck.find((s) => s.id === old.gk + ":intro");
+    App.slideId = to ? to.id : App.deck[Math.min(Math.max(oldIdx, 0), App.deck.length - 1)].id;
+    if (fromData && old) toast("原本那一頁因名次變動已不存在，已移到最接近的一頁");
+  }
+  render(fromData);
+}
+function render(fromData) {
+  const i = idx(), sl = App.deck[i];
+  App.slideId = sl.id;
+  const sig = slideSig(sl), prev = App.shownSig[sl.id];
+  const changed = fromData && prev != null && prev !== sig;
+  App.shownSig[sl.id] = sig;
+  // 資料更新但這一頁內容沒變 → 不重畫（不閃爍、不跳捲動位置）
+  if (!(fromData && !changed && App.renderedId === sl.id)) {
+    const keepScroll = App.renderedId === sl.id ? $("#main").scrollTop : 0;
+    $("#stage").innerHTML = '<div class="slide">' + VIEWS[sl.type](sl) + "</div>";
+    $("#main").scrollTop = keepScroll;
+    App.renderedId = sl.id;
+  }
+  if (changed) flash("這一頁剛被計分台更新（" + hhmmss(Date.now()) + "），請再看一次再唸");
+  // 進度
+  const n = App.deck.length;
+  $("#progMain").innerHTML = "第 <b>" + (i + 1) + "</b> / " + n + " 頁";
+  if (sl.gk) {
+    const gs = App.deck.filter((s) => s.gk === sl.gk), gi = gs.findIndex((s) => s.id === sl.id);
+    $("#progGroup").textContent = groupName(sl.gk) + "　本組 " + (gi + 1) + " / " + gs.length;
+  } else $("#progGroup").textContent = CONFIG.SESSIONS[App.session].label;
+  $("#progBar").style.width = ((i + 1) / n * 100) + "%";
+  $("#peek").innerHTML = "下一頁 ▸ <b>" + esc(peekText(App.deck[i + 1])) + "</b>";
+  $("#prev").disabled = i === 0;
+  $("#next").disabled = i === n - 1;
+  renderJump(sl);
+  store.set("pos." + App.mode + "." + App.session, App.slideId);
+}
+function renderJump(sl) {
+  const S = CONFIG.SESSIONS[App.session], now = Date.now();
+  const opts = ['<option value="cover">開場</option>'].concat(S.groups.filter(isShown).map((gk) =>
+    '<option value="' + gk + (gk.charAt(0) === "@" ? "" : ":intro") + '">' + esc(groupName(gk)) + (now - (App.changedAt[gk] || 0) < CONFIG.UI.RECENT_CHANGE_MS ? "　● 剛更新" : "") + "</option>"));
+  opts.push('<option value="ending">結尾：大合照</option>');
+  const html = opts.join("");
+  if (App.jumpHtml !== html) { $("#jump").innerHTML = html; App.jumpHtml = html; }
+  if (document.activeElement !== $("#jump")) $("#jump").value = sl.gk ? sl.gk + ":intro" : sl.id;
+}
+function renderSessions() {
+  $("#sessionSeg").innerHTML = Object.keys(CONFIG.SESSIONS).map((k) =>
+    '<button data-s="' + k + '" class="' + (k === App.session ? "on" : "") + '">' + esc(CONFIG.SESSIONS[k].label) + "</button>").join("");
+}
+function renderStatus() {
+  const s = App.status, el = $("#status");
+  let kind = s.kind, txt;
+  if (kind === "mock") txt = "測試資料";
+  else if (kind === "ok") {
+    const age = Date.now() - s.at;
+    if (age > CONFIG.LIVE.POLL.INTERVAL_MS * 4 && CONFIG.LIVE.MODE === "poll") { kind = "stale"; txt = "資料可能過舊 · " + hhmmss(s.at); }
+    else txt = "正式連線 · " + hhmmss(s.at) + " 更新";
+  } else if (kind === "error") txt = "連線中斷 · " + s.msg;
+  else txt = s.msg || "載入中";
+  el.className = "chip " + kind;
+  $("#statusTxt").textContent = txt;
+}
+let flashTimer, toastTimer;
+function flash(msg) { const f = $("#flash"); f.textContent = msg; f.classList.add("show"); clearTimeout(flashTimer); flashTimer = setTimeout(() => f.classList.remove("show"), CONFIG.UI.CHANGE_FLASH_MS); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ---------------- 收到新資料 ---------------- */
+function onData(d) {
+  const sig = JSON.stringify(d.groups);
+  if (sig === App.sig) return;                                    // 沒變：完全不動畫面
+  if (App.data) Object.keys(d.groups).forEach((gk) => {
+    if (JSON.stringify(d.groups[gk]) !== JSON.stringify(App.data.groups[gk])) App.changedAt[gk] = Date.now();
+  });
+  const first = !App.data;
+  App.data = d; App.sig = sig;
+  if (first) { App.deck = buildDeck(App.session); App.slideId = store.get("pos." + App.mode + "." + App.session, "cover"); }
+  rebuild(!first);
+}
+function onStatus(kind, msg) {
+  App.status = { kind, msg: msg || "", at: kind === "ok" ? Date.now() : App.status.at };
+  if (kind === "error" && App.status.at) App.status.msg = (msg || "") + "（顯示 " + hhmmss(App.status.at) + " 的資料）";
+  renderStatus();
+}
+
+/* ---------------- 操作 ---------------- */
+function go(delta) {
+  if (!App.deck.length) return;
+  const i = Math.min(App.deck.length - 1, Math.max(0, idx() + delta));
+  if (App.deck[i].id === App.slideId) return;
+  App.slideId = App.deck[i].id;
+  $("#flash").classList.remove("show");
+  render(false);
+}
+function goto(id) { if (App.deck.some((s) => s.id === id)) { App.slideId = id; $("#flash").classList.remove("show"); render(false); } }
+function setSession(k) {
+  if (!CONFIG.SESSIONS[k] || k === App.session) return;
+  App.session = k; renderSessions();
+  if (!App.data) return;
+  App.deck = buildDeck(k);
+  App.slideId = store.get("pos." + App.mode + "." + k, "cover");
+  App.renderedId = null;
+  render(false);
+}
+function applyFs() { document.documentElement.style.setProperty("--fs", App.fs); $("#fsVal").textContent = Math.round(App.fs * 100) + "%"; }
+function setMode(m) {
+  const u = new URL(location.href);
+  u.searchParams.delete("live"); u.searchParams.delete("mock");
+  u.searchParams.set(m, "1");
+  location.replace(u.toString());
+}
+let wakeLock = null;
+async function keepAwake() {
+  if (!CONFIG.UI.KEEP_SCREEN_ON || !("wakeLock" in navigator) || document.hidden) return;
+  try { if (!wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {}
+}
+
+function bind() {
+  $("#prev").onclick = (e) => { e.currentTarget.blur(); go(-1); };     // blur：避免按鍵盤 Enter 時同一下翻兩頁
+  $("#next").onclick = (e) => { e.currentTarget.blur(); go(1); };
+  $("#jump").onchange = (e) => { goto(e.target.value); e.target.blur(); };
+  $("#sessionSeg").onclick = (e) => { const b = e.target.closest("button"); if (b) { b.blur(); setSession(b.dataset.s); } };
+  document.addEventListener("keydown", (e) => {
+    if ($("#settings").open || e.target.tagName === "SELECT") return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(k)) { e.preventDefault(); go(1); }
+    else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); go(-1); }
+    else if (k === "Home") goto("cover");
+    else if (k === "End") goto("ending");
+  });
+  // 手指左右滑翻頁（上下滑是捲動）
+  let sx = 0, sy = 0;
+  $("#main").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $("#main").addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  // 設定
+  const dlg = $("#settings");
+  $("#openSettings").onclick = () => {
+    dlg.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === App.mode));
+    $("#zyBtn").textContent = App.zhuyin ? "開" : "關"; $("#zyBtn").classList.toggle("on", App.zhuyin);
+    $("#simRow").style.display = App.mode === "mock" ? "" : "none";
+    dlg.showModal();
+  };
+  $("#closeSettings").onclick = () => dlg.close();
+  dlg.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
+    if (b.dataset.mode === App.mode) return;
+    if (b.dataset.mode === "live" || confirm("切回測試資料？（正式連線會中斷）")) setMode(b.dataset.mode);
+  });
+  $("#zyBtn").onclick = () => { App.zhuyin = !App.zhuyin; store.set("zhuyin", App.zhuyin); $("#zyBtn").textContent = App.zhuyin ? "開" : "關"; $("#zyBtn").classList.toggle("on", App.zhuyin); App.renderedId = null; render(false); };
+  $("#fsUp").onclick = () => { App.fs = Math.min(1.8, +(App.fs + 0.1).toFixed(2)); store.set("fs", App.fs); applyFs(); };
+  $("#fsDown").onclick = () => { App.fs = Math.max(0.6, +(App.fs - 0.1).toFixed(2)); store.set("fs", App.fs); applyFs(); };
+  $("#fullBtn").onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen(); };
+  $("#resetPos").onclick = () => { dlg.close(); goto("cover"); };
+  $("#simBtn").onclick = () => {
+    const sl = App.deck[idx()], gk = sl.gk || CONFIG.SESSIONS[App.session].groups[0];
+    dlg.close();
+    if (!Mock.simulate(gk, onData)) toast("這一組沒有第 2、3 名可以互換");
+  };
+  document.addEventListener("visibilitychange", keepAwake);
+  document.addEventListener("pointerdown", keepAwake, { once: true });
+  setInterval(() => { renderStatus(); if (App.data) renderJump(App.deck[idx()]); }, 1000);
+}
+
+/* ---------------- 啟動 ---------------- */
+(function init() {
+  const q = new URLSearchParams(location.search);
+  App.mode = q.has("live") ? "live" : q.has("mock") ? "mock" : (CONFIG.USE_MOCK_DATA ? "mock" : "live");
+  const ds = CONFIG.DEFAULT_SESSION;
+  App.session = q.get("s") && CONFIG.SESSIONS[q.get("s")] ? q.get("s")          // 網址 ?s=am／?s=pm 指定場次
+    : CONFIG.SESSIONS[ds] ? ds : (new Date().getHours() < 13 ? "am" : "pm");
+  App.zhuyin = store.get("zhuyin", CONFIG.ZHUYIN_DEFAULT);
+  App.fs = store.get("fs", CONFIG.UI.FONT_SCALE);
+  applyFs();
+  if (App.mode === "mock") document.body.classList.add("is-mock");
+  renderSessions();
+  bind();
+  $("#stage").innerHTML = '<div class="slide"><div class="hero">載入中…</div><p class="note">正在連線計分系統，第一次大約需要 3–5 秒。</p></div>';
+  (App.mode === "mock" ? Mock : Live).start(onData, onStatus);
+})();
+</script>
+</body>
+</html>
