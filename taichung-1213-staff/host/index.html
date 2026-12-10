@@ -172,8 +172,8 @@ const CONFIG = {
   /* ② 頒獎順序 ─────────────────────────────────────────────────────────
      每一場的組別順序（用計分系統的組別代號）。要調順序：直接搬動陣列裡的代號。
      "@代號" ＝特別頁（不唸名次，例如全體合照），內容寫在下面 SPECIAL_PAGES。
-     上午：相撲兩組先頒，再 JBC 六組（12/9 頁面清單；JBC 六組「目前先照由小到大排」，理事長還沒最後定）
-     下午：合照分開兩次放最前面：先啟蒙組（A・B・C）、再探索組（A・B）（來賓致詞完先合照，再頒名次；12/10 理事長再改）→ 國小相撲 輕→中→重量級 → 國中循線 → 高中循線（只頒第二、第一名）→ 國小新秀 */
+     上午：照主持人稿＝相撲兩組 → 國中高手 → 國小高手 → 國中進階 → 國小進階 → 高中新秀 → 國中新秀（12/10 理事長）
+     下午：啟蒙・探索合照也算頒獎（小朋友上台拿「表現優異」大字報），排在頒獎最前面、分兩次：先啟蒙組（A・B・C）、再探索組（A・B）→ 國小相撲 輕→中→重量級 → 國中循線 → 高中循線（只頒第一名）→ 國小新秀（12/10 理事長） */
   SESSIONS: {
     am: { label: "上午場", time: "11:45", groups: ["JSM", "HSM", "JG", "EG", "JJ", "EJ", "HX", "JX"] },   // 12/10 理事長：上午照主持人稿（相撲兩組 → 高手 → 進階 → 新秀）
     pm: { label: "下午場", time: "16:30", groups: ["@photoQ", "@photoT", "ESL", "ESM", "ESH", "JL", "HL", "EX"] },
@@ -181,21 +181,23 @@ const CONFIG = {
   SPECIAL_PAGES: {
     photoQ: {
       title: "啟蒙組 全體合照",
-      sub: "啟蒙 A・B・C：不頒名次，全部隊伍上台合照",
-      script: "頒獎開始之前，先請今天年紀最小的小小工程師上台！首先是啟蒙組，請啟蒙 A 組、B 組、C 組的全部隊伍上台，也請貴賓一起，我們來一張全體合照！大家掌聲歡迎！",
+      sub: "啟蒙 A・B・C：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
+      script: "首先，請今天年紀最小的小小工程師上台！啟蒙組，請啟蒙 A 組、B 組、C 組的全部隊伍上台，拿著「表現優異」大字報，也請貴賓一起，我們來一張全體合照！大家掌聲鼓勵！",
     },
     photoT: {
       title: "探索組 全體合照",
-      sub: "探索 A・B：不頒名次，全部隊伍上台合照",
-      script: "謝謝啟蒙組的小朋友！接下來請探索組，探索 A 組、B 組的全部隊伍上台，我們再來一張全體合照！大家掌聲歡迎！",
+      sub: "探索 A・B：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
+      script: "謝謝啟蒙組的小朋友！接下來請探索組，探索 A 組、B 組的全部隊伍上台，拿著「表現優異」大字報，我們再來一張全體合照！大家掌聲鼓勵！",
     },
   },
   DEFAULT_SESSION: "auto",          // "am"、"pm"，或 "auto"（13:00 以前開上午場，之後開下午場）
   RANK_ORDER: [5, 4, 3, 2, 1],      // 每組唸名次的順序：第五名先、第一名最後。要從第一名開始就改成 [1,2,3,4,5]
-  GROUP_RANKS: { HL: [2, 1] },      // 特定組別只頒某些名次（高中循線只頒第一、二名）
-  GROUP_NAME_OVERRIDE: {},          // 組別名稱想唸得不一樣，例：{ EJ: "國小組 進階組" }
+  GROUP_RANKS: { HL: [1] },         // 特定組別只頒某些名次（12/10 理事長：高中循線另一隊不會到，只頒第一名）
+  GROUP_NAME_OVERRIDE: {            // 組別名稱想唸得不一樣（12/10 理事長：跟大螢幕一樣，不加「組」「競速」）
+    JG: "國中高手", EG: "國小高手", JJ: "國中進階", EJ: "國小進階", HX: "高中新秀", JX: "國中新秀", EX: "國小新秀", JL: "國中循線", HL: "高中循線",
+  },
   GROUP_NOTE: {                     // 這組開場時多唸一句（不需要就刪掉那一行）
-    HL: "高中循線第一、二名由臺灣機器人教育聯盟頒發名次獎狀和獎盃。",
+    HL: "高中循線第一名由臺灣機器人教育聯盟頒發名次獎狀和獎盃。",
   },
   PRIZE: "獎盃",                    // 唸稿裡「請上台領〔獎盃〕」
   GROUP_PRIZE: {},                  // 某組獎品不同，例：{ HL: "獎盃和名次獎狀" }
@@ -206,21 +208,21 @@ const CONFIG = {
      可用變數：
        全部頁：{session} 場次、{event} 賽事名稱
        封面頁：{time} 時間、{order} 頒獎組別順序
-       開場頁：{group} 組別、{count} 參賽隊數、{fromRank} {toRank} 從第幾名頒到第幾名、{note} GROUP_NOTE、{prize}
+       開場頁：{group} 組別、{count} 參賽隊數、{fromRank} {toRank} 從第幾名頒到第幾名、{ranks}＝「第五名到第一名」（只頒一個名次時只寫那一名）、{note} GROUP_NOTE、{prize}
        名次頁：{group} {rank}（例：第三名）{issuer} 頒發單位 {prize} {team} 隊名 {unit} 單位 {coach} 教練 {members} 選手
        並列頁：{n} 並列隊數、{teams}＝每一隊套 tieItem 後用 tieJoin 串起來
      想讓主持人不唸選手名字：把 single 裡的 [[選手 {members}！]] 刪掉即可。 */
   SCRIPT: {
     cover:      "現在是{session}最高潮的時刻——主舞台頒獎正式開始！感謝每一位選手今天的精彩表現。今天的頒獎順序是：{order}。每一組從第五名開始，最後是第一名！",
-    groupIntro: "接下來頒發「{group}」！本組共有 {count} 隊參賽。請「{group}」{fromRank}到{toRank}的教練，帶隊伍到主舞台前準備。領完獎盃請先留在台上，本組頒完一起合照。[[{note}]]",
+    groupIntro: "接下來頒發「{group}」！本組共有 {count} 隊參賽。請「{group}」{ranks}的教練，帶隊伍到主舞台前準備。領完獎盃請先留在台上，本組頒完一起合照。[[{note}]]",
     single:     "恭喜！獲得「{group}」{rank}的是——[[{unit}的]]「{team}」！[[指導教練 {coach}，]][[選手 {members}！]]請上台領{prize}，大家掌聲恭喜！",
     tie:        "這個名次有 {n} 隊並列！獲得「{group}」並列{rank}的是——{teams}！請一起上台領{prize}，大家掌聲恭喜！",
     tieItem:    "[[{unit}的]]「{team}」[[，指導教練 {coach}]][[，選手 {members}]]",
     tieJoin:    "；還有",
     pending:    "（主持人注意：「{group}」{rank}成績還沒確定，先不要唸，請聯絡計分台確認。）",
     groupPhoto: "恭喜「{group}」所有得獎隊伍！請大家留在台上，和頒獎貴賓一起合照！……拍好了，請下台，再給他們一次熱烈的掌聲！",   // 12/10 理事長：每組頒完拍一張
-    ending:     "恭喜今天所有得獎的隊伍！讓我們再一次給所有選手熱烈的掌聲！也謝謝今天所有辛苦的教練、裁判、志工與工作人員！",   // 12/10 理事長：結尾不再請全部得獎隊伍上台
-    endingPm:   "恭喜今天所有得獎的隊伍！也謝謝今天所有辛苦的教練、裁判、志工與工作人員！最後，請所有工作人員、裁判和志工到主舞台上集合，我們一起拍一張工作人員大合照！選手和家長請帶好個人物品，依工作人員引導有序離場。",   // 12/10 理事長：下午頒完加工作人員大合照
+    ending:     "恭喜今天所有得獎的隊伍！讓我們再一次給所有選手熱烈的掌聲！也謝謝今天所有辛苦的教練、裁判、志工與工作人員！上午場賽事在此圓滿告一段落！提醒上午場的教練：還沒領參賽證明的，請在離場前到服務台領取，依單位分好。請大家有序離場，垃圾請隨手帶走。下午場 13:30 入場，我們下午見！",   // 12/10 理事長：結尾不再請全部得獎隊伍上台
+    endingPm:   "恭喜今天所有得獎的隊伍！也謝謝今天所有辛苦的教練、裁判、志工與工作人員！{event}，圓滿成功！提醒教練：還沒領參賽證明的，請在離場前到服務台領取，依單位分好。大家回家路上請注意安全，我們明年見！最後，請所有工作人員、裁判和志工到主舞台上集合，我們一起拍一張工作人員大合照！選手和家長請帶好個人物品，依工作人員引導有序離場。",   // 12/10 理事長：下午頒完加工作人員大合照
   },
   NAME_JOIN: "、",                  // 選手名字之間的分隔
 
@@ -567,6 +569,7 @@ const VIEWS = {
     const first = sl.ranks[0], last = sl.ranks[sl.ranks.length - 1];
     v.fromRank = esc(RANK_ZH[Math.max(first, last)]); v.toRank = esc(RANK_ZH[Math.min(first, last)]);
     if (CONFIG.RANK_ORDER[0] < CONFIG.RANK_ORDER[CONFIG.RANK_ORDER.length - 1]) { const t = v.fromRank; v.fromRank = v.toRank; v.toRank = t; }
+    v.ranks = v.fromRank === v.toRank ? v.fromRank : v.fromRank + "到" + v.toRank;   // 只頒一個名次時不唸「第一名到第一名」
     const rows = sl.ranks.map((rk) => {
       const r = g.results.find((x) => x.rank === rk);
       if (r) return "<li><span class='n'>" + esc(RANK_ZH[rk]) + (r.teams.length > 1 ? "（並列）" : "") + "</span><span>" + r.teams.map((t) => esc(t.name) + " <span class='u'>" + esc(t.unit) + "</span>").join("<br>") + "</span></li>";
@@ -575,7 +578,7 @@ const VIEWS = {
     }).join("");
     return '<div class="meta"><span class="issuer">組別開場</span><span class="issuer">' + esc(CONFIG.SESSIONS[App.session].label) + "</span></div>" +
       '<div class="hero">' + esc(groupName(sl.gk)) + "</div>" +
-      '<div class="sub">共 ' + esc(g.count) + " 隊參賽　頒發 " + v.fromRank + " → " + v.toRank + "　獎品：" + v.prize + "</div>" +
+      '<div class="sub">共 ' + esc(g.count) + " 隊參賽　頒發 " + (v.fromRank === v.toRank ? v.fromRank : v.fromRank + " → " + v.toRank) + "　獎品：" + v.prize + "</div>" +
       warnBox(sl.gk) + '<ul class="list">' + rows + "</ul>" + scriptBox(fill(CONFIG.SCRIPT.groupIntro, v));
   },
   rank(sl) {
