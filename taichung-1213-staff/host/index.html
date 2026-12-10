@@ -172,32 +172,43 @@ const CONFIG = {
   /* ② 頒獎順序 ─────────────────────────────────────────────────────────
      每一場的組別順序（用計分系統的組別代號）。要調順序：直接搬動陣列裡的代號。
      "@代號" ＝特別頁（不唸名次，例如全體合照），內容寫在下面 SPECIAL_PAGES。
-     上午：照主持人稿＝相撲兩組 → 國中高手 → 國小高手 → 國中進階 → 國小進階 → 高中新秀 → 國中新秀（12/10 理事長）
+     上午：相撲兩組 → 國小進階 → 國小高手 → 國中新秀 → 國中進階 → 國中高手 → 高中新秀（12/10 晚理事長：相撲、循線先，再國小→國中→高中、各自新秀→進階→高手）
      下午：啟蒙・探索合照也算頒獎（小朋友上台拿「表現優異」大字報），排在頒獎最前面、分兩次：先啟蒙組（A・B・C）、再探索組（A・B）→ 國小相撲 輕→中→重量級 → 國中循線 → 高中循線（只頒第一名）→ 國小新秀（12/10 理事長） */
   SESSIONS: {
-    am: { label: "上午場", time: "11:45", groups: ["JSM", "HSM", "JG", "EG", "JJ", "EJ", "HX", "JX"] },   // 12/10 理事長：上午照主持人稿（相撲兩組 → 高手 → 進階 → 新秀）
+    am: { label: "上午場", time: "11:45", groups: ["JSM", "HSM", "EJ", "EG", "JX", "JJ", "JG", "HX"] },   // 12/10 晚理事長：相撲先，再國小→國中→高中、各自新秀→進階→高手
     pm: { label: "下午場", time: "16:30", groups: ["@photoQ", "@photoT", "ESL", "ESM", "ESH", "JL", "HL", "EX"] },
   },
   SPECIAL_PAGES: {
     photoQ: {
       title: "啟蒙組 全體合照",
-      sub: "啟蒙 A・B・C：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
+      sub: "啟蒙 A 組・B 組・C 組：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
       script: "首先，請今天年紀最小的小小工程師上台！啟蒙組，請啟蒙 A 組、B 組、C 組的全部隊伍上台，拿著「表現優異」大字報，也請貴賓一起，我們來一張全體合照！大家掌聲鼓勵！",
     },
     photoT: {
       title: "探索組 全體合照",
-      sub: "探索 A・B：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
+      sub: "探索 A 組・B 組：拿「表現優異」大字報，全部隊伍上台合照（不頒名次）",
       script: "謝謝啟蒙組的小朋友！接下來請探索組，探索 A 組、B 組的全部隊伍上台，拿著「表現優異」大字報，我們再來一張全體合照！大家掌聲鼓勵！",
     },
+  },
+  /* 來賓（12/10 晚理事長定案；跟主持人稿、大螢幕同一份名單）：每場第一頁「來賓介紹與致詞」，念完才到「主舞台頒獎」開場頁。
+     [職稱, 姓名]；順序＝介紹與致詞順序；沒到場的來賓當天跳過不念。粘振國理事長整天出席，上下午都有；陳文成、陳彥吉同等級（不分上下屆）。
+     screen＝這時大螢幕放什麼（給主持人對照）。整個 GUESTS 拿掉就沒有來賓頁。 */
+  GUESTS: {
+    am: { screen: "大螢幕：第 4 張「來賓介紹」；某位來賓致詞時切他的個別來賓頁（第 5–8 張）",
+      list: [["中華民國補教協會中區分會臺中市補習班履約保證協會 理事長", "陳彥吉"], ["中華民國補教協會中區分會臺中市補習班履約保證協會 理事長", "陳文成"], ["臺中市家長會長總會 會長", "王雅莉"], ["臺灣機器人教育聯盟 理事長", "粘振國"]] },
+    pm: { screen: "大螢幕：停在第 3 張「頒獎典禮即將開始」（沒有來賓介紹頁）；個別來賓頁是隱藏備用頁第 46–52 張，要用時打張數＋Enter",
+      list: [["立法委員", "廖偉翔"], ["立法委員", "黃健豪"], ["立法委員", "楊瓊瓔"], ["臺中市議員", "李中"], ["臺中市政府教育局局長", "蔣偉民"],
+        ["臺中市政府教育局國中教育科科長", "劉佳鑫"], ["臺灣機器人教育聯盟 理事長", "粘振國"]] },
   },
   DEFAULT_SESSION: "auto",          // "am"、"pm"，或 "auto"（13:00 以前開上午場，之後開下午場）
   RANK_ORDER: [5, 4, 3, 2, 1],      // 每組唸名次的順序：第五名先、第一名最後。要從第一名開始就改成 [1,2,3,4,5]
   GROUP_RANKS: { HL: [1] },         // 特定組別只頒某些名次（12/10 理事長：高中循線另一隊不會到，只頒第一名）
-  GROUP_NAME_OVERRIDE: {            // 組別名稱想唸得不一樣（12/10 理事長：跟大螢幕一樣，不加「組」「競速」）
-    JG: "國中高手", EG: "國小高手", JJ: "國中進階", EJ: "國小進階", HX: "高中新秀", JX: "國中新秀", EX: "國小新秀", JL: "國中循線", HL: "高中循線",
+  GROUP_NAME_OVERRIDE: {            // 組別名稱想唸得不一樣（12/10 晚理事長：跟大螢幕一樣，所有組別最後一律加「組」，不加「競速」）
+    JG: "國中高手組", EG: "國小高手組", JJ: "國中進階組", EJ: "國小進階組", HX: "高中新秀組", JX: "國中新秀組", EX: "國小新秀組", JL: "國中循線組", HL: "高中循線組",
+    JSM: "國中遙控相撲 中量級組", HSM: "高中遙控相撲 中量級組", ESL: "國小遙控相撲 輕量級組", ESM: "國小遙控相撲 中量級組", ESH: "國小遙控相撲 重量級組",
   },
   GROUP_NOTE: {                     // 這組開場時多唸一句（不需要就刪掉那一行）
-    HL: "高中循線第一名由臺灣機器人教育聯盟頒發名次獎狀和獎盃。",
+    HL: "高中循線組第一名由臺灣機器人教育聯盟頒發名次獎狀和獎盃。",
   },
   PRIZE: "獎盃",                    // 唸稿裡「請上台領〔獎盃〕」
   GROUP_PRIZE: {},                  // 某組獎品不同，例：{ HL: "獎盃和名次獎狀" }
@@ -213,6 +224,7 @@ const CONFIG = {
        並列頁：{n} 並列隊數、{teams}＝每一隊套 tieItem 後用 tieJoin 串起來
      想讓主持人不唸選手名字：把 single 裡的 [[選手 {members}！]] 刪掉即可。 */
   SCRIPT: {
+    guests:     "現場的氣氛非常熱烈！接下來，讓我們用最熱烈的掌聲，歡迎今天蒞臨現場的貴賓（念到的貴賓請起立致意，每念一位帶一次掌聲）：{list}謝謝各位貴賓撥冗蒞臨！現在依序邀請貴賓為我們致詞：{speeches}……非常感謝貴賓精彩又暖心的勉勵！讓我們再次以熱烈的掌聲感謝貴賓蒞臨，也恭喜每一支隊伍今天的精彩表現！",   // 12/10 晚：跟主持人稿同一段
     cover:      "現在是{session}最高潮的時刻——主舞台頒獎正式開始！感謝每一位選手今天的精彩表現。今天的頒獎順序是：{order}。每一組從第五名開始，最後是第一名！",
     groupIntro: "接下來頒發「{group}」！本組共有 {count} 隊參賽。請「{group}」{ranks}的教練，帶隊伍到主舞台前準備。領完獎盃請先留在台上，本組頒完一起合照。[[{note}]]",
     single:     "恭喜！獲得「{group}」{rank}的是——[[{unit}的]]「{team}」！[[指導教練 {coach}，]][[選手 {members}！]]請上台領{prize}，大家掌聲恭喜！",
@@ -231,7 +243,7 @@ const CONFIG = {
      2026-12-10 由 JBC 1213 名單自動產生（Big5 常用字以外的字），讀音以臺灣慣用為準，賽前請人工核對；
      念法不同直接改這裡，例："晟": "ㄕㄥˋ"。 */
   ZHUYIN_DEFAULT: true,
-  ZHUYIN_SURNAME: { "曾": "ㄗㄥ", "單": "ㄕㄢˋ", "解": "ㄒㄧㄝˋ", "仇": "ㄑㄧㄡˊ", "區": "ㄡ", "查": "ㄓㄚ", "樂": "ㄩㄝˋ", "蓋": "ㄍㄜˇ",
+  ZHUYIN_SURNAME: { "粘": "ㄋㄧㄢˊ", "曾": "ㄗㄥ", "單": "ㄕㄢˋ", "解": "ㄒㄧㄝˋ", "仇": "ㄑㄧㄡˊ", "區": "ㄡ", "查": "ㄓㄚ", "樂": "ㄩㄝˋ", "蓋": "ㄍㄜˇ",
     "召": "ㄕㄠˋ", "尉": "ㄩˋ", "繁": "ㄆㄛˊ", "覃": "ㄑㄧㄣˊ", "員": "ㄩㄣˋ", "種": "ㄔㄨㄥˊ", "朴": "ㄆㄧㄠˊ", "冼": "ㄒㄧㄢˇ", "涂": "ㄊㄨˊ", "靳": "ㄐㄧㄣˋ", "闞": "ㄎㄢˋ", "甯": "ㄋㄧㄥˊ" },
   ZHUYIN: {
     "秝": "ㄌㄧˋ", "鈜": "ㄏㄨㄥˊ", "畇": "ㄩㄣˊ", "榤": "ㄐㄧㄝˊ", "翧": "ㄒㄩㄢ", "鈺": "ㄩˋ", "芮": "ㄖㄨㄟˋ", "倢": "ㄐㄧㄝˊ", "苡": "ㄧˇ", "嫙": "ㄒㄩㄢˊ",
@@ -485,10 +497,13 @@ const Live = {
 };
 
 /* ---------------- 把資料排成一頁一頁 ---------------- */
+const guestsOf = (session) => ((CONFIG.GUESTS || {})[session] || {}).list || [];
+const startId = (session) => (guestsOf(session).length ? "guests" : "cover");   // 每場第一頁
 const isShown = (gk) => gk.charAt(0) === "@" ? !!CONFIG.SPECIAL_PAGES[gk.slice(1)] : !!(App.data && App.data.groups[gk]);
 const groupName = (gk) => gk.charAt(0) === "@" ? (CONFIG.SPECIAL_PAGES[gk.slice(1)] || {}).title || gk : CONFIG.GROUP_NAME_OVERRIDE[gk] || ((App.data && App.data.groups[gk]) || {}).name || gk;
 function buildDeck(session) {
   const S = CONFIG.SESSIONS[session], deck = [{ id: "cover", type: "cover" }];
+  if (guestsOf(session).length) deck.unshift({ id: "guests", type: "guests" });   // 12/10 晚：來賓介紹與致詞排在頒獎開場前
   S.groups.forEach((gk) => {
     if (gk.charAt(0) === "@") { if (CONFIG.SPECIAL_PAGES[gk.slice(1)]) deck.push({ id: gk, type: "special", key: gk.slice(1) }); return; }
     const g = App.data && App.data.groups[gk];
@@ -554,6 +569,18 @@ function warnBox(gk) {
 
 /* ---------------- 每一種頁面長怎樣 ---------------- */
 const VIEWS = {
+  guests(sl) {
+    const G = CONFIG.GUESTS[App.session], list = guestsOf(App.session), v = baseVars(sl);
+    const who = (g) => esc(g[0]) + " " + B(person(g[1]));
+    v.list = "<br>" + list.map((g, i) => (i + 1) + ". " + who(g)).join("<br>") + "<br>";
+    v.speeches = "<br>" + list.map((g, i) => (i ? "接著請 " : "首先請 ") + who(g) + " 致詞").join("<br>") + "<br>";
+    return '<div class="meta"><span class="issuer">來賓</span><span class="issuer">' + esc(CONFIG.SESSIONS[App.session].label) + "</span></div>" +
+      '<div class="hero">來賓介紹與致詞</div>' +
+      '<div class="sub">' + esc(CONFIG.SESSIONS[App.session].time) + "　本場來賓 " + list.length + " 位，每位致詞約 1 分鐘；沒到場的跳過不念</div>" +
+      (G.screen ? '<div class="sub">' + esc(G.screen) + "</div>" : "") +
+      '<ul class="list">' + list.map((g, i) => "<li><span class='n'>" + (i + 1) + "</span><span>" + person(g[1]) + " <span class='u'>" + esc(g[0]) + "</span></span></li>").join("") + "</ul>" +
+      scriptBox(fill(CONFIG.SCRIPT.guests, v));
+  },
   cover(sl) {
     const S = CONFIG.SESSIONS[App.session], v = baseVars(sl);
     const names = S.groups.filter(isShown).map(groupName);
@@ -589,7 +616,7 @@ const VIEWS = {
       v.teams = teams.map((t) => fill(CONFIG.SCRIPT.tieItem, teamVars(t))).join(esc(CONFIG.SCRIPT.tieJoin));
       script = fill(CONFIG.SCRIPT.tie, v);
     } else script = fill(CONFIG.SCRIPT.single, Object.assign(v, teamVars(teams[0])));
-    if (sl.rank === 1) script += "<br><br>【本組合照】" + fill(CONFIG.SCRIPT.groupPhoto, v);   // 12/10 理事長：每組第一名頒完，該組得獎隊伍＋貴賓合照一張
+    if (sl.rank === 1) script += "<br><br>【本組合照】（大螢幕按 → 到本組「恭喜得獎隊伍」合照頁）" + fill(CONFIG.SCRIPT.groupPhoto, v);   // 12/10 理事長：每組第一名頒完，該組得獎隊伍＋貴賓合照一張
     return '<article class="rk r' + sl.rank + '">' +
       '<div class="meta"><span class="grp">' + esc(groupName(sl.gk)) + '</span><span class="issuer">' + esc(sl.res.issuer || "") + "</span></div>" +
       '<div class="rankline"><span class="medal">' + sl.rank + '</span><span class="rankzh">' + esc(RANK_ZH[sl.rank] || "第 " + sl.rank + " 名") + "</span>" + (tie ? '<span class="tie">' + teams.length + " 隊並列</span>" : "") + "</div>" +
@@ -618,6 +645,7 @@ const VIEWS = {
 };
 function peekText(sl) {
   if (!sl) return "已經是最後一頁";
+  if (sl.type === "guests") return "來賓介紹與致詞";
   if (sl.type === "cover") return "開場";
   if (sl.type === "ending") return App.session === "pm" ? "結尾：工作人員大合照" : "結尾：恭喜所有得獎隊伍";
   if (sl.type === "special") return CONFIG.SPECIAL_PAGES[sl.key].title;
@@ -672,7 +700,7 @@ function render(fromData) {
 }
 function renderJump(sl) {
   const S = CONFIG.SESSIONS[App.session], now = Date.now();
-  const opts = ['<option value="cover">開場</option>'].concat(S.groups.filter(isShown).map((gk) =>
+  const opts = (guestsOf(App.session).length ? ['<option value="guests">來賓介紹與致詞</option>'] : []).concat(['<option value="cover">開場</option>']).concat(S.groups.filter(isShown).map((gk) =>
     '<option value="' + gk + (gk.charAt(0) === "@" ? "" : ":intro") + '">' + esc(groupName(gk)) + (now - (App.changedAt[gk] || 0) < CONFIG.UI.RECENT_CHANGE_MS ? "　● 剛更新" : "") + "</option>"));
   opts.push('<option value="ending">結尾：' + (App.session === "pm" ? "工作人員大合照" : "恭喜所有得獎隊伍") + '</option>');
   const html = opts.join("");
@@ -709,7 +737,7 @@ function onData(d) {
   });
   const first = !App.data;
   App.data = d; App.sig = sig;
-  if (first) { App.deck = buildDeck(App.session); App.slideId = store.get("pos." + App.mode + "." + App.session, "cover"); }
+  if (first) { App.deck = buildDeck(App.session); App.slideId = store.get("pos." + App.mode + "." + App.session, startId(App.session)); }
   rebuild(!first);
 }
 function onStatus(kind, msg) {
@@ -733,7 +761,7 @@ function setSession(k) {
   App.session = k; renderSessions();
   if (!App.data) return;
   App.deck = buildDeck(k);
-  App.slideId = store.get("pos." + App.mode + "." + k, "cover");
+  App.slideId = store.get("pos." + App.mode + "." + k, startId(k));
   App.renderedId = null;
   render(false);
 }
@@ -760,7 +788,7 @@ function bind() {
     const k = e.key;
     if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(k)) { e.preventDefault(); go(1); }
     else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); go(-1); }
-    else if (k === "Home") goto("cover");
+    else if (k === "Home") goto(startId(App.session));
     else if (k === "End") goto("ending");
   });
   // 手指左右滑翻頁（上下滑是捲動）
@@ -787,7 +815,7 @@ function bind() {
   $("#fsUp").onclick = () => { App.fs = Math.min(1.8, +(App.fs + 0.1).toFixed(2)); store.set("fs", App.fs); applyFs(); };
   $("#fsDown").onclick = () => { App.fs = Math.max(0.6, +(App.fs - 0.1).toFixed(2)); store.set("fs", App.fs); applyFs(); };
   $("#fullBtn").onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen(); };
-  $("#resetPos").onclick = () => { dlg.close(); goto("cover"); };
+  $("#resetPos").onclick = () => { dlg.close(); goto(startId(App.session)); };
   $("#simBtn").onclick = () => {
     const sl = App.deck[idx()], gk = sl.gk || CONFIG.SESSIONS[App.session].groups[0];
     dlg.close();
