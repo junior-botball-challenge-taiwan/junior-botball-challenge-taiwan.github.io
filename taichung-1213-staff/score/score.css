@@ -387,3 +387,5 @@ body.tv .tbl small.who { font-size: 17px; color: #46525e; }
 .ldone .ld-ok.on { background: var(--ok); color: #fff; }
 .ldone .ld-ng.on { background: var(--err); color: #fff; }
 .ldone button.on::before { content: "✓ "; }
+/* 12/10 循線所有按鈕按下後 1 秒保護：這 1 秒內其他按鈕變淡（大按鈕不變，免得選手以為壞掉） */
+body.tapguard #lineRun button:not(.lrbig), body.tapguard button[data-act^="le-"] { opacity: .5; }

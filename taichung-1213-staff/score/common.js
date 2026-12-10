@@ -382,6 +382,21 @@ window.JBC_UI = (function () {
   const LR = { el: null, ctx: null, phase: "", last: 0, lock: null, msg: "", msgOk: true, sent: "", sentOk: true, mt: 0, enableAt: 0 };
   const LR_BLUR_MS = 3000, LR_GAP_MS = 1000;
   const lrNow = () => (LE.run ? (performance.now() - LE.t0) / 1000 : 0);
+  // 12/10 賽事主辦：循線所有按鈕按下後 1 秒內不接受下一下（連點時第二下會點到換畫面後的新按鈕）。
+  // 選手計時畫面全部按鈕＋裁判循線畫面（data-act="le-…"）共用同一個 1 秒保護；跳出確認框關掉後也重新算 1 秒。
+  let tapUntil = 0, tapT = 0;
+  function tapArm() {
+    tapUntil = performance.now() + LR_GAP_MS; document.body.classList.add("tapguard");
+    clearTimeout(tapT); tapT = setTimeout(() => document.body.classList.remove("tapguard"), LR_GAP_MS);
+  }
+  const tapBlocked = () => performance.now() < tapUntil;
+  const ask = (m) => { const r = confirm(m); tapArm(); return r; };
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b || !(b.closest("#lineRun") || /^le-/.test(b.dataset.act || ""))) return;
+    if (tapBlocked()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    tapArm();
+  }, true);
   function lrOpen(ctx) {
     LR.ctx = ctx; LR.phase = "ready"; LR.last = 0; LR.sent = ""; LR.msg = "";
     LE.t = []; LE.done = false; LE.run = false;
@@ -408,7 +423,8 @@ window.JBC_UI = (function () {
           (shown && v && set ? "差 " + f2(Math.abs(v - (i + 1) * set.sec)) : v ? "已記錄" : shown ? "沒記到" : "") + "</small></div>";
       }).join("") + "</div>";
     if (LR.phase === "ready") {
-      h += '<p class="lrhint">車放在起點，選手準備好就按「開始」。<br>開始 3 秒後秒數會模糊，跑完最後一圈才會顯示。</p>' +
+      h += (LR.msg ? '<p class="lrmsg ' + (LR.msgOk ? "ok" : "err") + '">' + esc(LR.msg) + "</p>" : "") +
+        '<p class="lrhint">車放在起點，選手準備好就按「開始」。<br>開始 3 秒後秒數會模糊，跑完最後一圈才會顯示。</p>' +
         '<button type="button" class="lrbig" data-lr="tap">開始</button>' +
         '<div class="lrsub"><button type="button" data-lr="close">取消，回裁判畫面</button></div>';
     } else if (run) {
@@ -451,8 +467,8 @@ window.JBC_UI = (function () {
     if (!b) return;
     e.preventDefault();
     const now = performance.now();
-    if (now - LR.last < LR_GAP_MS) { lrFlash("1 秒內連按不算，等車真的過線再按", false); return; }
-    LR.last = now;
+    if (tapBlocked()) { lrFlash(LR.phase === "run" ? "1 秒內連按不算，等車真的過線再按" : "1 秒內連按不算，請再按一次", false); return; }
+    tapArm(); LR.last = now;
     if (LR.phase === "ready") { LE.t0 = now; LE.run = true; LE.dirty = true; LR.phase = "run"; lrWake(true); lrDraw(); return; }
     if (LR.phase !== "run") return;
     const set = R.lineSetOf(LR.ctx.state()), n = set ? set.laps : 5;
@@ -465,10 +481,10 @@ window.JBC_UI = (function () {
     if (!b || b.disabled) return;
     const a = b.dataset.lr;
     if (a === "redo") {
-      if (!confirm("重來會清掉這次已記的圈數，車回到起點重新開始，確定？")) return;
-      LE.t = []; LE.run = false; LE.done = false; LR.phase = "ready"; LR.last = performance.now(); lrWake(false); clearTimeout(LR.mt); LR.msg = ""; lrDraw();
+      if (!ask("重來會清掉這次已記的圈數，車回到起點重新開始，確定？")) return;
+      LE.t = []; LE.run = false; LE.done = false; LR.phase = "ready"; LR.last = performance.now(); tapArm(); lrWake(false); clearTimeout(LR.mt); LR.msg = ""; lrDraw();
     } else if (a === "quit") {
-      if (!confirm("車沒跑完，就這樣結束？\n會送出目前完成的 " + LE.t.length + " 圈（未完成）" + (LE.t.length ? "" : "，秒數記 0"))) return;
+      if (!ask("車沒跑完，就這樣結束？\n會送出目前完成的 " + LE.t.length + " 圈（未完成）" + (LE.t.length ? "" : "，秒數記 0"))) return;
       lrStop(); lrSend(false);
     } else if (a === "on" || a === "off") {
       lrSend(a === "on");
@@ -640,8 +656,8 @@ window.JBC_UI = (function () {
       }
       if (act === "le-att") { LE.att = Number(b.dataset.v); leLoad(st); ctx.render(); return; }
       if (act === "le-self") {
-        if (st["line:" + LE.team + ":" + LE.att] && !confirm(LE.team + " 第 " + LE.att + " 次已經有成績，重跑會蓋掉，確定？")) return;
-        if (LE.dirty && LE.t.length && !confirm("畫面上還有沒送出的秒數，交給選手重跑會清掉，確定？")) return;
+        if (st["line:" + LE.team + ":" + LE.att] && !ask(LE.team + " 第 " + LE.att + " 次已經有成績，重跑會蓋掉，確定？")) return;
+        if (LE.dirty && LE.t.length && !ask("畫面上還有沒送出的秒數，交給選手重跑會清掉，確定？")) return;
         lrOpen(ctx); return;
       }
       if (act === "le-done") { LE.done = b.dataset.v === "1"; LE.dirty = true; ctx.render(); return; }
@@ -650,7 +666,7 @@ window.JBC_UI = (function () {
         const set = R.lineSetOf(st), max = set ? set.laps : 5;
         const t = LE.t.filter((x) => x > 0).slice(0, max).map((x) => Math.round(x * 100) / 100);
         const done = LE.done && t.length >= max;   // 圈數不足就算未完成（跟 rules.lineEval 一致）
-        if (!confirm(LE.team + " 第 " + LE.att + " 次：" + (t.length ? t.join("、") + " 秒" : "0 圈（秒數 0）") + (done ? "（停在終點線上，完成）" : "（未完成）") + "\n選手確認後按「確定」送出")) return;
+        if (!ask(LE.team + " 第 " + LE.att + " 次：" + (t.length ? t.join("、") + " 秒" : "0 圈（秒數 0）") + (done ? "（停在終點線上，完成）" : "（未完成）") + "\n選手確認後按「確定」送出")) return;
         after(ctx.save([{ key: "line:" + LE.team + ":" + LE.att, payload: { t, done } }]), () => { LE.dirty = false; });
       }
     });
