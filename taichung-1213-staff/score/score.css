@@ -370,3 +370,20 @@ body.tv .tbl small.who { font-size: 17px; color: #46525e; }
 .lrsub button.done { background: var(--ok); border-color: var(--ok); font-size: 20px; padding: 16px 6px; }
 .lrsub button:disabled { opacity: .45; }
 .lrres { background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 10px; font-size: 24px; font-weight: 700; line-height: 1.4; }
+/* 12/10 最後一圈：裁判按大卡片判定有沒有停在終點線上（取代打勾） */
+.lrask { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: #ffd76a; }
+.lrjudge { flex: 1 1 auto; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 36vh; }
+.lrjudge button { border-radius: 20px; font-size: 28px; font-weight: 700; line-height: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lrjudge button small { font-size: 18px; font-weight: 400; margin-top: 4px; opacity: .9; }
+.lrjudge .lrok { background: var(--ok); color: #fff; border: 0; }
+.lrjudge .lrng { background: #fff; color: var(--err); border: 4px solid var(--err); }
+.lrjudge button:disabled { opacity: .45; }
+.lrask2 { margin: 12px 0 6px; font-weight: 700; }
+.ldone { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ldone button { min-height: 92px; border-radius: 14px; font-size: 19px; font-weight: 700; line-height: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; }
+.ldone button small { font-size: 14px; font-weight: 400; }
+.ldone .ld-ok { color: var(--ok); border: 3px solid var(--ok); }
+.ldone .ld-ng { color: var(--err); border: 3px solid var(--err); }
+.ldone .ld-ok.on { background: var(--ok); color: #fff; }
+.ldone .ld-ng.on { background: var(--err); color: #fff; }
+.ldone button.on::before { content: "✓ "; }
