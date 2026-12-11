@@ -18,11 +18,14 @@
 </header>
 <main class="wrap">
   <section class="login" id="login" hidden>
-    <p class="mute">選你負責的崗位（看裁判分配表），輸入你自己的手機號碼（報名工作人員時留的那支）。</p>
-    <label class="lbl">崗位<select id="station"></select></label>
-    <label class="lbl">你的名字（可不填）<input id="nick" maxlength="20" placeholder="例：王小明"></label>
-    <label class="lbl">你的手機號碼<input id="pw" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09 開頭 10 碼"></label>
-    <button type="button" id="loginBtn">開始計分</button>
+    <p class="mute">1. 選你的崗位（裁判代號＋名字），輸入你的手機號碼（報名工作人員時留的那支；協會人員輸入大會給的密碼），按「下一步」。<br>2. 選這次要輸入的計分站（上午／下午；機動人員選你要支援的站），按「開始計分」。</p>
+    <label class="lbl">你的崗位（代號＋名字）<select id="nick"><option value="">名單載入中…</option></select></label>
+    <label class="lbl">手機號碼（協會人員填密碼）<input id="pw" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09 開頭 10 碼"></label>
+    <button type="button" id="nextBtn">下一步</button>
+    <div id="pickBox" hidden>
+      <label class="lbl">要輸入的計分站<select id="station"></select></label>
+      <button type="button" id="loginBtn">開始計分</button>
+    </div>
     <p class="msg" id="loginMsg"></p>
   </section>
 
@@ -58,30 +61,88 @@
   const station = () => S.stationOf(D, auth && auth.station);
 
   // ---------- 登入 ----------
-  function stationOptions(cur) {
+  function stationOptions(cur, allow) {
     const groups = [["上午 JBC 裁判（地圖）", (s) => s.type === "jbc" && s.sess === "am"], ["下午 JBC 裁判（地圖）", (s) => s.type === "jbc" && s.sess === "pm"],
       ["上午 相撲台", (s) => s.type === "sumo" && s.sess === "am"], ["下午 相撲台", (s) => s.type === "sumo" && s.sess === "pm"], ["循線／機動", (s) => s.type === "line" || s.type === "sub"]];
-    return '<option value="">選擇崗位</option>' + groups.map(([l, f]) => '<optgroup label="' + l + '">' + STATIONS.filter(f).map((s) =>
-      '<option value="' + esc(s.id) + '"' + (s.id === cur ? " selected" : "") + ">" + esc(s.label) + (s.teams ? "：" + s.teams.join("、") : "") + "</option>").join("") + "</optgroup>").join("");
+    const ok = (s) => !allow || allow.indexOf(s.id) >= 0;
+    return '<option value="">選擇崗位</option>' + groups.map(([l, f]) => [l, STATIONS.filter((s) => f(s) && ok(s))]).filter(([, list]) => list.length).map(([l, list]) => '<optgroup label="' + l + '">' + list.map((s) =>
+      '<option value="' + esc(s.id) + '"' + (s.id === cur ? " selected" : "") + ">" + esc(s.label) + "</option>").join("") + "</optgroup>").join("");
   }
   // 11/8 賽事主辦：從工作人員專區「用這個崗位練習計分」點進來（?station=A05 等）就預先選好那個崗位；練習模式自動填密碼
   const WANT = new URLSearchParams(location.search).get("station");
+  // 12/11 賽事主辦：名字改下拉選單（工作人員系統名單＋協會帳號）；先驗證名字＋手機，再從他能負責的崗位裡挑
+  //   一般裁判只看到自己的崗位；機動人員組、機動裁判、協會人員看到全部崗位（後台 score.stations 決定）
+  //   12/11 下午賽事主辦：下拉顯示「單位-暱稱　裁判代號」，機動人員組、機動裁判、協會人員顯示「機動」，不顯示隊伍編號；練習頁跟正式頁一樣
+  const EXTRA_NAMES = ["協會-緊急裁判"];
+  let names = null, people = {}, allow = null;
+  function nameOptions(cur) {
+    if (!names) return '<option value="">名單載入中…</option>';
+    const list = names.slice();
+    if (cur && !people[cur]) list.push({ nick: cur, code: "" });
+    return '<option value="">選擇你的崗位</option>' + list.map((p) => '<option value="' + esc(p.nick) + '"' + (p.nick === cur ? " selected" : "") + ">" + (p.code ? esc(p.code) + "　" : "") + esc(p.nick) + "</option>").join("");
+  }
+  async function loadNames() {
+    const url = window.SCORE_API_URL || window.API_URL;   // 練習模式也讀真的名單（只有暱稱＋代號，不含電話）
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "score.names" }), cache: "no-store" });
+      const d = await res.json();
+      if (!d.ok || !Array.isArray(d.names)) throw new Error("no names");
+      names = d.names;
+    } catch (e) {
+      try {   // 後台還沒更新時退回只列暱稱
+        const res = await fetch(window.API_URL + (window.API_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+        const d = await res.json();
+        names = (d.nicknames || []).concat(EXTRA_NAMES.filter((n) => (d.nicknames || []).indexOf(n) < 0)).map((n) => ({ nick: n, code: "" }));
+      } catch (e2) { names = names || []; $("loginMsg").className = "msg err"; $("loginMsg").textContent = "名單載入失敗，請確認網路後重新整理"; }
+    }
+    people = {}; names.forEach((p) => { people[p.nick] = p; });
+    $("nick").innerHTML = nameOptions($("nick").value || (auth && auth.nick) || "");
+  }
+  function resetPick() { allow = null; $("pickBox").hidden = true; }
+  $("nick").addEventListener("change", resetPick);
+  $("pw").addEventListener("input", resetPick);
   function showLogin() {
     $("login").hidden = false; $("main").hidden = true;
     $("who").textContent = "登入"; $("roleText").textContent = "";
-    $("station").innerHTML = stationOptions(WANT && S.stationOf(D, WANT) ? WANT : auth && auth.station);
-    if (auth) { $("nick").value = auth.nick || ""; $("pw").value = auth.judge || ""; }
+    $("loginMsg").textContent = "";
+    resetPick();
+    $("nick").innerHTML = nameOptions(auth && auth.nick || "");
+    if (auth) $("pw").value = auth.judge || "";
     if (API.demo && !$("pw").value) $("pw").value = "1213";
+    if (!names) loadNames();
+    if (auth && auth.judge) next();   // 換崗位：直接列出能選的崗位
   }
+  async function next() {
+    const req = { action: "score.stations", judge: $("pw").value.trim(), nick: $("nick").value };
+    if (!req.nick || !req.judge) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "請選你的崗位、輸入手機號碼（協會人員填密碼）"; return; }
+    $("nextBtn").disabled = true; $("loginMsg").className = "msg"; $("loginMsg").textContent = "確認中…";
+    try {
+      const r = await API.post(req);
+      if (!r.ok) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = r.message; resetPick(); return; }
+      allow = r.stations || [];
+      // 練習模式：照名單上的崗位只列自己的計分站（機動、協會、沒計分站的人可以練全部），跟正式頁一樣
+      const p = people[req.nick];
+      if (API.demo && p && !p.mobile && p.st && p.st.length) allow = allow.filter((s) => p.st.indexOf(s) >= 0);
+      // 一般裁判（上午、下午各一站）依現在時間先幫他選好：12 點前上午、之後下午
+      const sess = new Date().getHours() < 12 ? "am" : "pm";
+      const bySess = p && !p.mobile ? allow.find((id) => { const s = S.stationOf(D, id); return s && s.sess === sess; }) : "";
+      const want = WANT && allow.indexOf(WANT) >= 0 ? WANT : auth && allow.indexOf(auth.station) >= 0 ? auth.station : allow.length === 1 ? allow[0] : bySess || "";
+      $("station").innerHTML = stationOptions(want, allow);
+      $("pickBox").hidden = false;
+      $("loginMsg").textContent = allow.length > 1 ? "確認計分站，再按「開始計分」" : "";
+    } catch (e) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "連線失敗，請確認網路"; }
+    finally { $("nextBtn").disabled = false; }
+  }
+  $("nextBtn").addEventListener("click", next);
   $("loginBtn").addEventListener("click", async () => {
-    const req = { action: "score.login", judge: $("pw").value, station: $("station").value, nick: $("nick").value.trim() };
-    if (!req.station || !req.judge) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "請選崗位、輸入你的手機號碼"; return; }
+    const req = { action: "score.login", judge: $("pw").value.trim(), station: $("station").value, nick: $("nick").value };
+    if (!req.station || !req.judge || !req.nick) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "請選崗位、輸入手機號碼、選計分站"; return; }
     $("loginBtn").disabled = true; $("loginMsg").className = "msg"; $("loginMsg").textContent = "確認中…";
     try {
       const r = await API.post(req);
       if (!r.ok) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = r.message; return; }
       if (auth && auth.station !== req.station && API.queue().length) await API.flush(auth);   // 換崗位前先把舊崗位的資料送掉
-      auth = { judge: req.judge, station: req.station, nick: req.nick };
+      auth = { judge: req.judge, station: req.station, nick: r.nick || req.nick };
       API.store.set(AK, auth);
       $("loginMsg").textContent = "";
       render(); refresh();

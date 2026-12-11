@@ -19,6 +19,7 @@ window.JBC_API = (function () {
     if (req.admin != null) return String(req.admin) === DEMO_PW.admin ? { admin: true } : { err: "計分台密碼錯誤（示範模式密碼：demo）" };
     if (req.judge != null) {
       if (String(req.judge) !== DEMO_PW.judge) return { err: "裁判密碼錯誤（示範模式密碼：1213）" };
+      if (req.action === "score.stations") return { station: "", nick: String(req.nick || "").trim().slice(0, 20) };   // 12/11：練習模式每個人都可以挑全部崗位
       if (!S.stationOf(D, req.station)) return { err: "請選擇崗位" };
       return { station: req.station, nick: String(req.nick || "").trim().slice(0, 20) };
     }
@@ -27,7 +28,8 @@ window.JBC_API = (function () {
   function demoCall(req) {
     const w = who(req);
     if (w.err) return { ok: false, message: w.err };
-    if (req.action === "score.login") return { ok: true, admin: !!w.admin, station: w.station || "" };
+    if (req.action === "score.stations") return { ok: true, station: "", nick: w.nick, stations: S.stations(D).map((s) => s.id) };
+    if (req.action === "score.login") return { ok: true, admin: !!w.admin, station: w.station || "", nick: w.nick || "" };
     if (req.action === "score.reset") {
       if (!w.admin) return { ok: false, message: "只有計分台可以清除" };
       const keep = {}; const s = demoState(); if (s.cfg) keep.cfg = s.cfg;
