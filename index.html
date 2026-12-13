@@ -50,7 +50,7 @@
       "@id": "https://junior-botball-challenge-taiwan.github.io/#event2026",
       "name": "2026 JBC Junior Botball Challenge Taiwan 臺灣區機器人挑戰賽",
       "description": "Junior Botball Challenge 臺灣區開放挑戰。由臺灣智能程式科技教育推廣協會（SPARK）主辦，不限平台，成績優異者可銜接 GCER 美國全球總決賽。已於 2026-12-13 完賽，成績公告於官網。",
-      "image": "https://junior-botball-challenge-taiwan.github.io/img/field.jpg",
+      "image": ["https://junior-botball-challenge-taiwan.github.io/images/jbc-2026-taichung/jbc1213-01.webp", "https://junior-botball-challenge-taiwan.github.io/images/jbc-2026-taichung/jbc1213-26.webp", "https://junior-botball-challenge-taiwan.github.io/images/jbc-2026-taichung/jbc1213-31.webp"],
       "startDate": "2026-12-13",
       "endDate": "2026-12-13",
       "eventStatus": "https://schema.org/EventScheduled",
@@ -237,6 +237,20 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
 .dock a,.dock .btn{flex:1;min-height:48px;padding-inline:12px}
 @media (max-width:900px){.dock{display:flex}}
 @media (min-width:901px){footer{padding-bottom:24px}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.gallery a{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--line)}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.gallery a:hover img{opacity:.9}
+.gallery.folded a:not(.pick){display:none}
+@media (max-width:600px){.gallery{grid-template-columns:repeat(2,1fr);gap:8px}}
+.gal-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.gal-more button{font:inherit;font-weight:600;cursor:pointer}
+.lb{border:0;padding:0;background:transparent;width:min(96vw,1600px);max-width:none;max-height:none}
+.lb::backdrop{background:rgba(22,33,58,.94)}
+.lb img{width:100%;max-height:80vh;object-fit:contain;margin:0 auto}
+.lb p{margin:8px 0 0;color:#eef2f8;text-align:center}
+.lb .ctl{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.lb button{min-height:48px;min-width:48px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RSTZ156MFP"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RSTZ156MFP');</script>
@@ -247,12 +261,12 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Junior Botball Challenge Taiwan"><img src="jbc-logo.webp" width="400" height="158" alt="Junior Botball Challenge"></a>
     <nav class="nav" aria-label="主選單">
-      <a href="#results" data-i18n="n9">成績公告</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
+      <a href="#results" data-i18n="n9">成績公告</a><a href="#photos" data-i18n="n10">照片</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
     </nav>
     <details class="menu">
       <summary data-i18n="menu">選單</summary>
       <div class="panel">
-        <a href="#results" data-i18n="n9">成績公告</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
+        <a href="#results" data-i18n="n9">成績公告</a><a href="#photos" data-i18n="n10">照片</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
       </div>
     </details>
     <div class="lang" role="group" aria-label="語言 Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
@@ -322,6 +336,54 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
         <div class="tables"><table class="score"><caption>國中循線競速</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">福科國中Dreamer</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">福科國中Braves</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">UX01</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">小A</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">福科國中Creator</th></tr></tbody></table><table class="score"><caption>高中循線競速</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">DCT-用範例車就贏了</th></tr></tbody></table></div>
       </div>
       <p class="note" data-i18n="res-note">JBC 開放挑戰名次依簡章比序；比序完全相同者並列同一名次，後面名次順延。遙控相撲第一至第四名為決賽結果，第五名依預賽成績。啟蒙級、探索級依挑戰結果頒發證書，不排名次。</p>
+    </div>
+  </section>
+
+  <section id="photos" style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><h2 class="tape" data-i18n="ph-h">12/13 台中站 活動照片</h2><p data-i18n="ph-p">精選 36 張，點照片看大圖</p></div>
+      <div class="gallery folded" id="gallery">
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-01.webp" data-cap="JBC 國小／國中／高中組：比賽現場"><img src="images/jbc-2026-taichung/jbc1213-01-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：比賽現場" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-02.webp" data-cap="JBC 國小／國中／高中組：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-02-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：寫程式討論" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-03.webp" data-cap="JBC 國小／國中／高中組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-03-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-04.webp" data-cap="JBC 國小／國中／高中組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-04-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-05.webp" data-cap="JBC 國小／國中／高中組：裁判計分"><img src="images/jbc-2026-taichung/jbc1213-05-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：裁判計分" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-06.webp" data-cap="JBC 國小／國中／高中組：機器人特寫"><img src="images/jbc-2026-taichung/jbc1213-06-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：機器人特寫" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-07.webp" data-cap="JBC 國小／國中／高中組：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-07-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：寫程式討論" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-08.webp" data-cap="JBC 國小／國中／高中組：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-08-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-09.webp" data-cap="JBC 國小／國中／高中組：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-09-s.webp" width="640" height="360" alt="JBC 國小／國中／高中組：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-10.webp" data-cap="啟蒙探索組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-10-s.webp" width="640" height="360" alt="啟蒙探索組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-11.webp" data-cap="啟蒙探索組：機器人特寫"><img src="images/jbc-2026-taichung/jbc1213-11-s.webp" width="640" height="360" alt="啟蒙探索組：機器人特寫" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-12.webp" data-cap="啟蒙探索組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-12-s.webp" width="640" height="360" alt="啟蒙探索組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-13.webp" data-cap="啟蒙探索組：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-13-s.webp" width="640" height="360" alt="啟蒙探索組：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-14.webp" data-cap="啟蒙探索組：動手拼積木"><img src="images/jbc-2026-taichung/jbc1213-14-s.webp" width="640" height="360" alt="啟蒙探索組：動手拼積木" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-15.webp" data-cap="啟蒙探索組：動手拼積木"><img src="images/jbc-2026-taichung/jbc1213-15-s.webp" width="640" height="360" alt="啟蒙探索組：動手拼積木" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-16.webp" data-cap="國小新秀組：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-16-s.webp" width="640" height="360" alt="國小新秀組：寫程式討論" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-17.webp" data-cap="國小新秀組：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-17-s.webp" width="640" height="360" alt="國小新秀組：寫程式討論" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-18.webp" data-cap="國小新秀組：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-18-s.webp" width="640" height="360" alt="國小新秀組：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-19.webp" data-cap="國小新秀組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-19-s.webp" width="640" height="360" alt="國小新秀組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-20.webp" data-cap="國小新秀組：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-20-s.webp" width="640" height="360" alt="國小新秀組：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-21.webp" data-cap="國小新秀組：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-21-s.webp" width="640" height="360" alt="國小新秀組：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-22.webp" data-cap="國小新秀組：機器人特寫"><img src="images/jbc-2026-taichung/jbc1213-22-s.webp" width="640" height="360" alt="國小新秀組：機器人特寫" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-23.webp" data-cap="國小新秀組：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-23-s.webp" width="640" height="360" alt="國小新秀組：寫程式討論" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-24.webp" data-cap="遙控相撲：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-24-s.webp" width="640" height="360" alt="遙控相撲：選手專注神情" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-25.webp" data-cap="遙控相撲：裁判計分"><img src="images/jbc-2026-taichung/jbc1213-25-s.webp" width="640" height="360" alt="遙控相撲：裁判計分" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-26.webp" data-cap="遙控相撲：相撲對戰"><img src="images/jbc-2026-taichung/jbc1213-26-s.webp" width="640" height="360" alt="遙控相撲：相撲對戰" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-27.webp" data-cap="遙控相撲：機器人特寫"><img src="images/jbc-2026-taichung/jbc1213-27-s.webp" width="640" height="360" alt="遙控相撲：機器人特寫" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-28.webp" data-cap="遙控相撲：會場全景"><img src="images/jbc-2026-taichung/jbc1213-28-s.webp" width="640" height="360" alt="遙控相撲：會場全景" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-29.webp" data-cap="遙控相撲：上場測試機器人"><img src="images/jbc-2026-taichung/jbc1213-29-s.webp" width="640" height="360" alt="遙控相撲：上場測試機器人" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-30.webp" data-cap="循線競速：寫程式討論"><img src="images/jbc-2026-taichung/jbc1213-30-s.webp" width="640" height="360" alt="循線競速：寫程式討論" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-31.webp" data-cap="循線競速：循線車上場"><img src="images/jbc-2026-taichung/jbc1213-31-s.webp" width="640" height="360" alt="循線競速：循線車上場" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-32.webp" data-cap="循線競速：選手專注神情"><img src="images/jbc-2026-taichung/jbc1213-32-s.webp" width="640" height="360" alt="循線競速：選手專注神情" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-33.webp" data-cap="循線競速：循線車上場"><img src="images/jbc-2026-taichung/jbc1213-33-s.webp" width="640" height="360" alt="循線競速：循線車上場" loading="lazy" decoding="async"></a>
+        <a class="pick" href="images/jbc-2026-taichung/jbc1213-34.webp" data-cap="場邊花絮：工作人員賽前佈置"><img src="images/jbc-2026-taichung/jbc1213-34-s.webp" width="640" height="360" alt="場邊花絮：工作人員賽前佈置" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-35.webp" data-cap="場邊花絮：工作人員賽前佈置"><img src="images/jbc-2026-taichung/jbc1213-35-s.webp" width="640" height="360" alt="場邊花絮：工作人員賽前佈置" loading="lazy" decoding="async"></a>
+        <a href="images/jbc-2026-taichung/jbc1213-36.webp" data-cap="場邊花絮：工作人員賽前佈置"><img src="images/jbc-2026-taichung/jbc1213-36-s.webp" width="640" height="360" alt="場邊花絮：工作人員賽前佈置" loading="lazy" decoding="async"></a>
+      </div>
+      <div class="gal-more">
+        <button type="button" class="btn ghost" id="galMore" aria-controls="gallery" aria-expanded="false">顯示全部 36 張</button>
+        <a class="btn primary" href="https://www.facebook.com/876049615583096/photos" data-i18n="ph-fb">更多照片（Facebook 粉專）</a>
+      </div>
     </div>
   </section>
 
@@ -429,6 +491,12 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
   <a class="btn primary" href="https://line.me/ti/g2/4KLjDA6pPbE8BBsQUPSQS2M3rLRNPWO0PVtz9A?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" data-i18n="dock2">加入 LINE</a>
 </nav>
 
+<dialog class="lb" id="lb" aria-label="照片大圖">
+  <img id="lbImg" src="data:," alt="">
+  <p id="lbCap"></p>
+  <div class="ctl"><button type="button" id="lbPrev" aria-label="上一張" data-i18n="lb-prev">‹ 上一張</button><button type="button" id="lbClose" data-i18n="lb-close">關閉</button><button type="button" id="lbNext" aria-label="下一張" data-i18n="lb-next">下一張 ›</button></div>
+</dialog>
+
 <script>
 var EN = {
   skip:'Skip to content', n1:'Register', n2:'Schedule', n3:'Rules', n4:'History', n5:'International', n7:'Botball Explorer', n8:'Botball', n6:'Contact', menu:'Menu',
@@ -459,6 +527,8 @@ var EN = {
   org:'Organizer: Taiwan Smart Programming AI Robotics & Knowledge Association (SPARK) | MOI registration No. 1130027903', 'org-link':'SPARK website', privacy:'Privacy policy', dock1:'Schedule (PDF)', dock2:'Join LINE',
   n9:'Results', 'k-status':'Status', 'status-v':'Dec 13 Taichung event completed — see results',
   'res-h':'Dec 13 Taichung Results', 'res-p':'Congratulations to all award-winning teams', 'res-rank':'Place', 'res-team':'Team',
+  n10:'Photos', 'ph-h':'Dec 13 Taichung Photos', 'ph-p':'36 selected photos — tap a photo to enlarge', 'ph-fb':'More photos (Facebook)',
+  'lb-prev':'‹ Prev', 'lb-close':'Close', 'lb-next':'Next ›',
   'res-t1':'JBC Elementary', 'res-t2':'JBC Junior High', 'res-t3':'JBC High School', 'res-t4':'RC Sumo', 'res-t5':'Line Following',
   'res-note':'JBC Open Challenge places follow the tie-break order in the competition guide; teams that remain fully tied share a place and the following places are skipped. RC Sumo places 1–4 are from the finals; 5th place is based on preliminary results. Starter and Explorer levels receive certificates based on their challenge results and are not ranked.'
 };
@@ -470,6 +540,7 @@ function setLang(l){
   document.documentElement.lang = l==='en' ? 'en' : 'zh-Hant-TW';
   document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.lang===l)});
   try{localStorage.setItem('jbc-lang',l)}catch(e){}
+  if(window.galText) galText();
 }
 document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
 try{ if(localStorage.getItem('jbc-lang')==='en') setLang('en'); }catch(e){}
@@ -483,6 +554,22 @@ document.querySelectorAll('.yt').forEach(function(a){a.addEventListener('click',
   function pick(t,focus){ tabs.forEach(function(b){ var on=b===t; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; document.getElementById(b.getAttribute('aria-controls')).hidden=!on; }); if(focus) t.focus(); }
   tabs.forEach(function(b,n){ b.addEventListener('click',function(){pick(b)}); b.addEventListener('keydown',function(e){ var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(k){ e.preventDefault(); pick(tabs[(n+k+tabs.length)%tabs.length],true); } }); });
   if(tabs.length) pick(tabs[0]);
+})();
+(function(){   // 活動照片：展開／收合、燈箱翻頁
+  var g=document.getElementById('gallery'), more=document.getElementById('galMore'), lb=document.getElementById('lb');
+  if(!g) return;
+  var links=[].slice.call(g.querySelectorAll('a')), i=0;
+  window.galText=function(){ var en=document.documentElement.lang==='en', f=g.classList.contains('folded'); more.textContent=f?(en?'Show all '+links.length+' photos':'顯示全部 '+links.length+' 張'):(en?'Show fewer':'收合照片'); };
+  more.addEventListener('click',function(){ var f=g.classList.toggle('folded'); more.setAttribute('aria-expanded',!f); galText(); });
+  galText();
+  if(!lb.showModal) return;   // 舊瀏覽器沒有 dialog：點縮圖直接開大圖
+  function show(n){ i=(n+links.length)%links.length; var a=links[i]; document.getElementById('lbImg').src=a.href; document.getElementById('lbImg').alt=a.dataset.cap; document.getElementById('lbCap').textContent=a.dataset.cap+'（'+(i+1)+' / '+links.length+'）'; }
+  links.forEach(function(a,n){ a.addEventListener('click',function(e){ e.preventDefault(); show(n); lb.showModal(); }); });
+  document.getElementById('lbPrev').onclick=function(){show(i-1)};
+  document.getElementById('lbNext').onclick=function(){show(i+1)};
+  document.getElementById('lbClose').onclick=function(){lb.close()};
+  lb.addEventListener('click',function(e){ if(e.target===lb) lb.close(); });
+  lb.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft') show(i-1); if(e.key==='ArrowRight') show(i+1); });
 })();
 document.querySelectorAll('.menu .panel a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').removeAttribute('open')})});
 </script>
