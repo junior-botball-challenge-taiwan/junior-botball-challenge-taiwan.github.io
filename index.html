@@ -6,7 +6,7 @@
 <meta name="google-site-verification" content="c92625bde6a1e008">
 <meta name="google-site-verification" content="DhVqMLKQk_duosycDrDV4HnXtZcIOzn5lHSoK9dYo_E">
 <title>Junior Botball Taiwan 2026 | JBC 臺灣區機器人挑戰賽官方網站 - 臺灣智能程式科技教育推廣協會</title>
-<meta name="description" content="Junior Botball Challenge（JBC）臺灣區機器人挑戰賽官方網站。2026/12/13（日）於臺中葳格國際會議中心舉行，由臺灣智能程式科技教育推廣協會（SPARK）主辦，不限平台、國小到高中都能參加，成績優異者可銜接 GCER 美國全球總決賽。">
+<meta name="description" content="Junior Botball Challenge（JBC）臺灣區機器人挑戰賽官方網站。2026/12/13（日）臺中葳格國際會議中心台中站已完賽，成績公告於官網。由臺灣智能程式科技教育推廣協會（SPARK）主辦，不限平台、國小到高中都能參加，成績優異者可銜接 GCER 美國全球總決賽。">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://junior-botball-challenge-taiwan.github.io/">
 <link rel="icon" type="image/png" href="jbc-logo.png">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:type" content="website">
 <meta property="og:title" content="JBC 臺灣區機器人挑戰賽 2026/12/13 臺中">
-<meta property="og:description" content="Junior Botball Challenge 臺灣區開放挑戰，2026/12/13 臺中葳格國際會議中心。不限平台、國小到高中，成績優異可銜接 GCER 美國全球總決賽。">
+<meta property="og:description" content="Junior Botball Challenge 臺灣區開放挑戰，2026/12/13 臺中葳格國際會議中心台中站已完賽，成績公告。不限平台、國小到高中，成績優異可銜接 GCER 美國全球總決賽。">
 <meta property="og:image" content="https://junior-botball-challenge-taiwan.github.io/img/field.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="980">
@@ -49,7 +49,7 @@
       "@type": "SportsEvent",
       "@id": "https://junior-botball-challenge-taiwan.github.io/#event2026",
       "name": "2026 JBC Junior Botball Challenge Taiwan 臺灣區機器人挑戰賽",
-      "description": "Junior Botball Challenge 臺灣區開放挑戰。由臺灣智能程式科技教育推廣協會（SPARK）主辦，不限平台，成績優異者可銜接 GCER 美國全球總決賽。",
+      "description": "Junior Botball Challenge 臺灣區開放挑戰。由臺灣智能程式科技教育推廣協會（SPARK）主辦，不限平台，成績優異者可銜接 GCER 美國全球總決賽。已於 2026-12-13 完賽，成績公告於官網。",
       "image": "https://junior-botball-challenge-taiwan.github.io/img/field.jpg",
       "startDate": "2026-12-13",
       "endDate": "2026-12-13",
@@ -165,6 +165,26 @@ section{padding-block:56px}
 .notes .dl{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 @media (max-width:700px){.tl{grid-template-columns:1fr}}
 
+/* 成績公告：組別分頁＋名次表（只有名次、隊名兩欄；沒有 JS 時全部顯示） */
+.rtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 20px;padding-bottom:4px;scrollbar-width:thin}
+.rtabs button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 .95rem var(--sans);cursor:pointer}
+.rtabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rpanel[hidden]{display:none}
+.rpanel + .rpanel{margin-top:28px}
+.rh{font-size:1.08rem;margin:0 0 12px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.score{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:.95rem;line-height:1.45}
+.score thead th:nth-child(1){width:8.4em}
+.score caption{caption-side:top;text-align:left;font-weight:600;padding:0 2px 6px}
+.score thead th{background:var(--ink);color:#d5dce8;font-weight:500;font-size:.8rem;text-align:left;padding:6px 12px}
+.score td,.score tbody th{padding:9px 12px;border-top:1px solid #eef1f5;text-align:left;vertical-align:middle}
+.score tbody tr:first-child > *{border-top:0}
+.score tbody th{font-weight:600;overflow-wrap:anywhere}
+.aw{display:inline-block;white-space:nowrap;min-width:4.4em;font-size:.82rem;font-weight:600;text-align:center;padding:2px 6px;border-radius:6px;background:#eef2f8;color:var(--muted)}
+.aw.g{background:#f6e7a6;color:#6b4e00}.aw.s{background:#e3e8eb;color:#3a4a52}.aw.b{background:#f3d6c2;color:#7a3410}
+#results .note{margin:20px 0 0;max-width:48rem;color:var(--muted);font-size:.95rem}
+@media (max-width:600px){.score{font-size:.92rem;line-height:1.35}.score td,.score tbody th{padding:7px 8px}.score thead th:nth-child(1){width:7.6em}.aw{min-width:4em;padding:1px 4px}.tables{gap:16px}}
+
 /* 規則：左邊條列（寬）、右邊晉級路線（窄） */
 .rules-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px 40px;align-items:start}
 .rules{margin:0;border-top:1px solid var(--ink)}
@@ -227,12 +247,12 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Junior Botball Challenge Taiwan"><img src="jbc-logo.webp" width="400" height="158" alt="Junior Botball Challenge"></a>
     <nav class="nav" aria-label="主選單">
-      <a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
+      <a href="#results" data-i18n="n9">成績公告</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
     </nav>
     <details class="menu">
       <summary data-i18n="menu">選單</summary>
       <div class="panel">
-        <a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
+        <a href="#results" data-i18n="n9">成績公告</a><a href="#apply" data-i18n="n1">報名</a><a href="#day" data-i18n="n2">當天賽程</a><a href="#rules" data-i18n="n3">競賽規則</a><a href="#history" data-i18n="n4">歷屆回顧</a><a href="international.html" data-i18n="n5">國外賽</a><a href="explorer/" data-i18n="n7">Botball Explorer</a><a href="botball/" data-i18n="n8">Botball</a><a href="#contact" data-i18n="n6">聯絡</a>
       </div>
     </details>
     <div class="lang" role="group" aria-label="語言 Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
@@ -249,6 +269,7 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
         <div class="event" aria-label="比賽資訊">
           <div class="row"><span class="k" data-i18n="k-date">日期</span><span class="v" data-i18n="date">2026 年 12 月 13 日（日）</span></div>
           <div class="row"><span class="k" data-i18n="k-place">地點</span><span class="v"><span data-i18n="place">葳格國際會議中心</span><small data-i18n="addr">臺中市北屯區軍福十八路 328 號</small></span></div>
+          <div class="row"><span class="k" data-i18n="k-status">狀態</span><span class="v"><a href="#results" data-i18n="status-v">12/13 台中站已完賽，成績公告</a></span></div>
           <div class="row"><span class="k" data-i18n="k-reg">報名</span><span class="v off" data-i18n="reg-v">已截止</span></div>
         </div>
         <div class="btns">
@@ -273,6 +294,34 @@ footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44
         <li><h3 data-i18n="s4">加入 LINE 群組</h3><p data-i18n="s4d">賽前通知與題目更新都在群組公告。</p><a href="https://line.me/ti/g2/4KLjDA6pPbE8BBsQUPSQS2M3rLRNPWO0PVtz9A?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" data-i18n="s4a">加入群組</a></li>
       </ol>
       <div class="extra"><span data-i18n="qb-t">練習題目：</span><a href="https://docs.google.com/document/d/1isL4PLwy8q3PvW-gpLOKPoVwIaVrX9-dNvwRcoZbD04/edit?tab=t.24zxd1dnbc7u#heading=h.enjhjnwujonh" data-i18n="qb">題庫專區</a></div>
+    </div>
+  </section>
+
+  <section id="results" style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><h2 class="tape" data-i18n="res-h">12/13 台中站 成績公告</h2><p data-i18n="res-p">恭喜所有獲獎隊伍</p></div>
+      <div class="rtabs" role="tablist" aria-label="選擇組別"><button type="button" role="tab" id="rt1" aria-controls="rp1" aria-selected="true" data-i18n="res-t1">JBC 國小</button><button type="button" role="tab" id="rt2" aria-controls="rp2" aria-selected="false" tabindex="-1" data-i18n="res-t2">JBC 國中</button><button type="button" role="tab" id="rt3" aria-controls="rp3" aria-selected="false" tabindex="-1" data-i18n="res-t3">JBC 高中</button><button type="button" role="tab" id="rt4" aria-controls="rp4" aria-selected="false" tabindex="-1" data-i18n="res-t4">遙控相撲</button><button type="button" role="tab" id="rt5" aria-controls="rp5" aria-selected="false" tabindex="-1" data-i18n="res-t5">循線競速</button></div>
+      <div class="rpanel" role="tabpanel" id="rp1" aria-labelledby="rt1" tabindex="0">
+        <h3 class="rh">JBC 開放挑戰　國小</h3>
+        <div class="tables"><table class="score"><caption>國小新秀組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">Wagor-Butterfly</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">CRX-掌聲不要停</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">FUN學-天才組</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">FUN學-靈活應變不翻車</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">DCT-燁皓隊</th></tr></tbody></table><table class="score"><caption>國小進階組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">雲林喬智-幻像光年</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">HM-鹹蛋超人</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">大肚子隊</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">雲林喬智-愛因斯坦</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">SLR-Code Storm</th></tr></tbody></table><table class="score"><caption>國小高手組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">Wagor-Ferret</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">西山鴨頭隊</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">DCT-喬語隊</th></tr></tbody></table></div>
+      </div>
+      <div class="rpanel" role="tabpanel" id="rp2" aria-labelledby="rt2" tabindex="0">
+        <h3 class="rh">JBC 開放挑戰　國中</h3>
+        <div class="tables"><table class="score"><caption>國中新秀組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">FUN學-強強聯手</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">KCIS-ARK02</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">CRX-帥到不要不要</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">丹尼斯-鐵三角</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">FUN學-靈魂深處在思考</th></tr></tbody></table><table class="score"><caption>國中進階組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">HM-遊刃有餘</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">HM-廷我好棒棒</th></tr><tr><td><span class="aw b">第三名（並列）</span></td><th scope="row">FUN學-我們都對</th></tr><tr><td><span class="aw b">第三名（並列）</span></td><th scope="row">FUN學-維尼愛喝奶昔</th></tr><tr><td><span class="aw">第五名（並列）</span></td><th scope="row">HM-星空隊</th></tr><tr><td><span class="aw">第五名（並列）</span></td><th scope="row">HM-Y. S. Gas Guard 瓦斯智聯隊</th></tr><tr><td><span class="aw">第五名（並列）</span></td><th scope="row">HELLO MAKER-以下犯上</th></tr><tr><td><span class="aw">第五名（並列）</span></td><th scope="row">FUN學-粉條冰去冰</th></tr></tbody></table><table class="score"><caption>國中高手組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">SLR-破界者</th></tr><tr><td><span class="aw s">第二名（並列）</span></td><th scope="row">TCRA-CFC</th></tr><tr><td><span class="aw s">第二名（並列）</span></td><th scope="row">TCRA-HTZ</th></tr></tbody></table></div>
+      </div>
+      <div class="rpanel" role="tabpanel" id="rp3" aria-labelledby="rt3" tabindex="0">
+        <h3 class="rh">JBC 開放挑戰　高中</h3>
+        <div class="tables"><table class="score"><caption>高中新秀組</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">KCIS-ARK01</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">Wagor Axolotl</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">Wagor Bilingual Unstoppable</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">HELLO MAKER-貓貓最棒</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">中正岡山NO.1</th></tr></tbody></table></div>
+      </div>
+      <div class="rpanel" role="tabpanel" id="rp4" aria-labelledby="rt4" tabindex="0">
+        <h3 class="rh">STEM 科技教育競賽　遙控相撲</h3>
+        <div class="tables"><table class="score"><caption>國小遙控相撲 輕量級</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">Wrestler</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">心之RITA</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">RoboHan</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">坤敵隊</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">HELLO MAKER-小王子</th></tr></tbody></table><table class="score"><caption>國小遙控相撲 中量級</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">可愛小妞</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">衝吧！Zack</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">UBIKE</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">我是小豬</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">DCT-阿宸小車車</th></tr></tbody></table><table class="score"><caption>國小遙控相撲 重量級</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">大王楚昊</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">大王碩評</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">大王承威</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">大王旭彬</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">大王玠熹</th></tr></tbody></table><table class="score"><caption>國中遙控相撲 中量級</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">哇系南波萬</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">CRX-滑板少年</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">福科YouBike</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">我愛手機</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">無腦隊</th></tr></tbody></table><table class="score"><caption>高中遙控相撲 中量級</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">CRX-相撲精靈</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">CRX-相撲獵人</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">CRX-火星男孩</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">KCIS-vertex</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">Supernovas</th></tr></tbody></table></div>
+      </div>
+      <div class="rpanel" role="tabpanel" id="rp5" aria-labelledby="rt5" tabindex="0">
+        <h3 class="rh">STEM 科技教育競賽　循線競速</h3>
+        <div class="tables"><table class="score"><caption>國中循線競速</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">福科國中Dreamer</th></tr><tr><td><span class="aw s">第二名</span></td><th scope="row">福科國中Braves</th></tr><tr><td><span class="aw b">第三名</span></td><th scope="row">UX01</th></tr><tr><td><span class="aw">第四名</span></td><th scope="row">小A</th></tr><tr><td><span class="aw">第五名</span></td><th scope="row">福科國中Creator</th></tr></tbody></table><table class="score"><caption>高中循線競速</caption><thead><tr><th scope="col" data-i18n="res-rank">名次</th><th scope="col" data-i18n="res-team">隊名</th></tr></thead><tbody><tr><td><span class="aw g">第一名</span></td><th scope="row">DCT-用範例車就贏了</th></tr></tbody></table></div>
+      </div>
+      <p class="note" data-i18n="res-note">JBC 開放挑戰名次依簡章比序；比序完全相同者並列同一名次，後面名次順延。遙控相撲第一至第四名為決賽結果，第五名依預賽成績。啟蒙級、探索級依挑戰結果頒發證書，不排名次。</p>
     </div>
   </section>
 
@@ -407,7 +456,11 @@ var EN = {
   y24:'2024 JBC Challenge', y24d:'The first robotics event for many students, focused on discovery and hands-on work.',
   st1:'Teams to date', st2:'Students trained', st3:'International certifications',
   'ct-h':'Contact', 'ct-p':'For registration questions, ask in the LINE group first', line:'JBC registration group',
-  org:'Organizer: Taiwan Smart Programming AI Robotics & Knowledge Association (SPARK) | MOI registration No. 1130027903', 'org-link':'SPARK website', privacy:'Privacy policy', dock1:'Schedule (PDF)', dock2:'Join LINE'
+  org:'Organizer: Taiwan Smart Programming AI Robotics & Knowledge Association (SPARK) | MOI registration No. 1130027903', 'org-link':'SPARK website', privacy:'Privacy policy', dock1:'Schedule (PDF)', dock2:'Join LINE',
+  n9:'Results', 'k-status':'Status', 'status-v':'Dec 13 Taichung event completed — see results',
+  'res-h':'Dec 13 Taichung Results', 'res-p':'Congratulations to all award-winning teams', 'res-rank':'Place', 'res-team':'Team',
+  'res-t1':'JBC Elementary', 'res-t2':'JBC Junior High', 'res-t3':'JBC High School', 'res-t4':'RC Sumo', 'res-t5':'Line Following',
+  'res-note':'JBC Open Challenge places follow the tie-break order in the competition guide; teams that remain fully tied share a place and the following places are skipped. RC Sumo places 1–4 are from the finals; 5th place is based on preliminary results. Starter and Explorer levels receive certificates based on their challenge results and are not ranked.'
 };
 function setLang(l){
   document.querySelectorAll('[data-i18n]').forEach(function(el){
@@ -425,6 +478,12 @@ document.querySelectorAll('.yt').forEach(function(a){a.addEventListener('click',
   f.src='https://www.youtube-nocookie.com/embed/'+a.dataset.id+'?autoplay=1&rel=0'; f.title='JBC 精華影片';
   f.allow='autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen=true; a.replaceWith(f);
 })});
+(function(){   // 成績公告：組別切換（沒有 JS 時全部顯示）
+  var tabs=[].slice.call(document.querySelectorAll('.rtabs [role=tab]'));
+  function pick(t,focus){ tabs.forEach(function(b){ var on=b===t; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; document.getElementById(b.getAttribute('aria-controls')).hidden=!on; }); if(focus) t.focus(); }
+  tabs.forEach(function(b,n){ b.addEventListener('click',function(){pick(b)}); b.addEventListener('keydown',function(e){ var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(k){ e.preventDefault(); pick(tabs[(n+k+tabs.length)%tabs.length],true); } }); });
+  if(tabs.length) pick(tabs[0]);
+})();
 document.querySelectorAll('.menu .panel a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').removeAttribute('open')})});
 </script>
 </body>
