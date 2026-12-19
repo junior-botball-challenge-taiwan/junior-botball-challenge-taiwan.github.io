@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 美國 GCER 國際大會｜報名順位即時查詢 - JBC Taiwan</title>
+<meta name="description" content="2027 美國 GCER 國際大會（7 月・田納西州）臺灣代表隊報名順位即時查詢：JBC 與 Botball Explorer（BC EXP）Discovery、Expedition 各組正取／備取順位，只顯示隊名與順位。">
+<meta name="robots" content="index, follow, max-snippet:-1">
+<link rel="canonical" href="https://junior-botball-challenge-taiwan.github.io/gcer2027-ranking/">
+<link rel="icon" type="image/png" href="../jbc-logo.png">
+<meta name="theme-color" content="#0d47a1">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2027 美國 GCER 國際大會｜臺灣代表隊報名順位即時查詢">
+<meta property="og:description" content="2027 美國 GCER 國際大會（7 月・田納西州）臺灣代表隊報名順位即時查詢：JBC 與 Botball Explorer（BC EXP）Discovery、Expedition 各組正取／備取順位，只顯示隊名與順位。">
+<meta property="og:image" content="https://junior-botball-challenge-taiwan.github.io/img/field.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="980">
+<meta property="og:url" content="https://junior-botball-challenge-taiwan.github.io/gcer2027-ranking/">
+<meta property="og:site_name" content="Junior Botball Challenge Taiwan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 美國 GCER 國際大會｜臺灣代表隊報名順位即時查詢">
+<meta name="twitter:description" content="2027 美國 GCER 國際大會（7 月・田納西州）臺灣代表隊報名順位即時查詢：JBC 與 Botball Explorer（BC EXP）Discovery、Expedition 各組正取／備取順位，只顯示隊名與順位。">
+<meta name="twitter:image" content="https://junior-botball-challenge-taiwan.github.io/img/field.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://junior-botball-challenge-taiwan.github.io/gcer2027-ranking/#webpage",
+  "url": "https://junior-botball-challenge-taiwan.github.io/gcer2027-ranking/",
+  "name": "2027 美國 GCER 國際大會｜臺灣代表隊報名順位即時查詢",
+  "description": "2027 美國 GCER 國際大會（7 月・田納西州）臺灣代表隊報名順位即時查詢：JBC 與 Botball Explorer（BC EXP）Discovery、Expedition 各組正取／備取順位，只顯示隊名與順位。",
+  "inLanguage": "zh-Hant-TW",
+  "isPartOf": {"@id": "https://junior-botball-challenge-taiwan.github.io/#website"},
+  "publisher": {"@id": "https://spark-taiwan-association.github.io/#organization"}
+}
+</script>
+<script>
+/* ★ 現場要改的設定都在這裡（排序規則、名額、截止日、可報學制在 Code.gs 的 CONFIG） */
+var CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbxb_yUPffSDnNkxQ_T2bY4AxLl2qbfInpVCTa2OkC9DDI_K_KxPLzdJAJ8cpmGFSYfn/exec',  // Apps Script 網頁應用程式網址（2026-12-19 部署第 1 版）；空白＝顯示「尚未開放」
+  REFRESH_SECONDS: 45,       // 幾秒自動更新一次（建議 30～60）
+  TITLE: '2027 美國 GCER 國際大會',
+  SUBTITLE: '2027 年 7 月・美國田納西｜臺灣代表隊報名順位即時查詢'
+};
+</script>
+<style>
+  :root { --ink:#1b2430; --sub:#5b6675; --line:#dfe3e8; --bg:#f6f7f9; --ok:#0b7a3e; --okbg:#e6f4ec;
+          --wait:#8a5a00; --waitbg:#fff4dc; --unpaid:#b42318; --accent:#0d47a1; --exp:#00695c; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:var(--accent); color:#fff; padding:20px 16px 18px; }
+  header .in { max-width:960px; margin:0 auto; }
+  header h1 { margin:0; font-size:clamp(20px,4.5vw,28px); font-weight:700; letter-spacing:.02em; }
+  header p { margin:4px 0 0; opacity:.9; font-size:15px; }
+  .closed-banner { margin-top:12px; background:#fff; color:var(--unpaid); font-weight:700; border-radius:6px; padding:8px 12px; font-size:15px; }
+  nav.jump { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); }
+  nav.jump .in { max-width:960px; margin:0 auto; display:flex; gap:6px; padding:8px 16px; }
+  nav.jump a { text-decoration:none; color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:4px 14px; font-size:14px; font-weight:600; white-space:nowrap; }
+  nav.jump a:hover, nav.jump a:focus-visible { border-color:var(--accent); color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .notice { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:10px 14px; margin-bottom:6px; font-size:14px; }
+  .notice.closed { border-left-color:var(--unpaid); }
+  .board { margin-top:22px; scroll-margin-top:56px; }
+  .board > h2 { font-size:20px; margin:0 0 2px; padding-left:10px; border-left:5px solid var(--accent); }
+  .board.exp > h2 { border-left-color:var(--exp); }
+  .board .lead { margin:0 0 10px; color:var(--sub); font-size:14px; }
+  .stats { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; min-width:150px; flex:1; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:var(--sub); font-size:13px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:15px; }
+  th, td { padding:10px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  th { background:#eef1f5; font-size:13px; color:var(--sub); font-weight:600; white-space:nowrap; }
+  td.rank { font-weight:700; font-size:18px; width:56px; text-align:center; }
+  tr.cut td { border-bottom:3px solid var(--accent); }
+  .exp tr.cut td { border-bottom-color:var(--exp); }
+  .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .tag.ok { background:var(--okbg); color:var(--ok); }
+  .tag.wait { background:var(--waitbg); color:var(--wait); }
+  .tag.paid { background:#eef1f5; color:var(--sub); }
+  .tag.unpaid { background:#fdecea; color:var(--unpaid); }
+  .tag.cross { background:#e0f2f1; color:var(--exp); border:1px solid var(--exp); margin-left:4px; }
+  .tag.check { background:#fff; color:var(--wait); border:1px dashed var(--wait); font-weight:500; margin-left:4px; }
+  .team { font-weight:600; word-break:break-all; }
+  .empty { text-align:center; color:var(--sub); padding:24px; }
+  .sec-h { font-size:16px; margin:18px 0 2px; }
+  .sec-p { margin:0 0 8px; color:var(--sub); font-size:14px; }
+  .inelig { margin:10px 0 0; color:var(--sub); font-size:14px; }
+  .egroup .sec-h { margin-top:14px; }
+  .egroup .up-h { margin-top:10px; }
+  .rules { margin-top:14px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 16px; font-size:14px; }
+  .rules h3 { font-size:15px; margin:0 0 6px; }
+  .rules ol { margin:4px 0; padding-left:22px; }
+  .rules p { margin:6px 0 0; color:var(--sub); }
+  footer { color:var(--sub); font-size:12px; text-align:center; padding:18px; }
+  @media (max-width:640px) {
+    th.hide-sm, td.hide-sm { display:none; }
+    td .sm-only { display:block; color:var(--sub); font-size:13px; font-weight:400; }
+    th, td { padding:8px 6px; }
+    .stat { min-width:0; padding:8px 10px; }
+    .stat b { font-size:18px; }
+  }
+  @media (min-width:641px) { .sm-only { display:none; } }
+  .site-top { background:#fff; border-bottom:1px solid var(--line); }
+  .site-top .in { max-width:960px; margin:0 auto; padding:6px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .site-top .brand { display:flex; align-items:center; min-height:44px; }
+  .site-top .brand img { width:96px; height:auto; display:block; }
+  .site-top nav { margin-left:auto; display:flex; flex-wrap:wrap; gap:2px; }
+  .site-top nav a { display:inline-flex; align-items:center; min-height:40px; padding:0 10px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:14px; font-weight:500; }
+  .site-top nav a:hover, .site-top nav a:focus-visible { background:#eef2f8; color:var(--accent); }
+  footer a { color:var(--sub); }
+  footer div { margin:2px 0; }
+  @media (max-width:640px) { .site-top .brand img { width:80px; } .site-top nav a { padding:0 8px; font-size:13px; }
+    nav.jump .in { flex-wrap:wrap; } nav.jump a { white-space:normal; } }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RSTZ156MFP"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RSTZ156MFP');</script>
+</head>
+<body>
+<div class="site-top"><div class="in">
+  <a class="brand" href="../" aria-label="Junior Botball Challenge Taiwan 首頁"><img src="../jbc-logo.png" width="400" height="158" alt="Junior Botball Challenge"></a>
+  <nav aria-label="主選單"><a href="../explorer/#gcer">BC EXP 招募說明</a><a href="../international.html">國際賽事</a><a href="../">JBC 首頁</a></nav>
+</div></div>
+<header>
+  <div class="in">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <div class="closed-banner" id="closedBanner" hidden></div>
+  </div>
+</header>
+<nav class="jump" aria-label="跳到順位表"><div class="in">
+  <a href="#jbc">JBC（Junior Botball Challenge）</a><a href="#exp">BC EXP（Botball Explorer）</a>
+</div></nav>
+<main>
+  <div class="notice" id="notice">資料載入中…</div>
+
+  <section class="board" id="jbc">
+    <h2>JBC（Junior Botball Challenge）</h2>
+    <p class="lead" id="jbcLead">依臺中站 1213 等級與成績排序。</p>
+    <div class="stats">
+      <div class="stat"><b id="jAdmit">–</b><span>正取名額</span></div>
+      <div class="stat"><b id="jTotal">–</b><span>目前報名隊數</span></div>
+      <div class="stat"><b class="dl">–</b><span>報名截止</span></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>順位</th><th>正取／備取</th><th>隊名</th>
+        <th class="hide-sm">等級</th><th class="hide-sm">臺中站成績</th><th>繳費</th>
+      </tr></thead>
+      <tbody id="jRows"><tr><td colspan="6" class="empty">載入中…</td></tr></tbody>
+    </table>
+    <div id="jUnpaidBox" hidden>
+      <h3 class="sec-h">待繳費（尚未列入順位）</h3>
+      <p class="sec-p">主辦單位確認繳費後，才會依規則排進上方順位。</p>
+      <table>
+        <thead><tr><th>隊名</th><th class="hide-sm">等級</th><th class="hide-sm">臺中站成績</th><th>繳費</th></tr></thead>
+        <tbody id="jUnpaidRows"></tbody>
+      </table>
+    </div>
+    <p class="inelig" id="jInelig" hidden></p>
+    <div class="rules">
+      <h3>JBC 順位怎麼排</h3>
+      <ol id="jRules"></ol>
+      <p>「待核對」＝主辦單位還在核對隊員的臺中站證書、組別、學制或成績，核對完成前順位可能變動。隊名照報名原樣顯示。</p>
+    </div>
+  </section>
+
+  <section class="board exp" id="exp">
+    <h2>BC EXP（Botball Explorer）</h2>
+    <p class="lead" id="expLead">邀請名額，Discovery、Expedition 兩組名額分開算，各組先報名繳費先獲得順位。報名資格與說明請見 BC EXP 報名表。</p>
+    <div class="stats">
+      <div class="stat"><b id="eAdmit">–</b><span>正取名額（兩組合計）</span></div>
+      <div class="stat"><b id="eTotal">–</b><span>目前報名隊數</span></div>
+      <div class="stat"><b class="dl">–</b><span>報名截止</span></div>
+    </div>
+    <div id="eGroups"><table><tbody><tr><td class="empty">載入中…</td></tr></tbody></table></div>
+    <p class="inelig" id="ePending" hidden></p>
+    <div class="rules">
+      <h3>BC EXP 順位怎麼排</h3>
+      <ol id="eRules"></ol>
+    </div>
+  </section>
+</main>
+<footer>
+  <div>主辦單位：臺灣智能程式科技教育推廣協會（SPARK）｜內政部立案證書字號：1130027903</div>
+  <div><a href="https://spark-taiwan-association.github.io/">協會官網</a>　<a href="https://spark-taiwan-association.github.io/privacy.html">隱私權政策</a></div>
+  <div>每 <span id="sec"></span> 秒自動更新｜最後更新 <span id="updated">–</span></div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('title').textContent = CONFIG.TITLE;
+  $('subtitle').textContent = CONFIG.SUBTITLE;
+  $('sec').textContent = CONFIG.REFRESH_SECONDS;
+
+  function fmtDate(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '–';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var t = new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000);   // 以臺灣時間顯示
+    return t.getFullYear() + '/' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function emptyRow(tb, cols, msg) { var tr = el('tr'), td = el('td', 'empty', msg); td.colSpan = cols; tr.appendChild(td); tb.appendChild(tr); }
+  function awardText(a) { return a === '無' ? '—' : a; }
+  function statusCell(t) {
+    var s = el('td'); s.appendChild(el('span', 'tag ' + (t.admitted ? 'ok' : 'wait'), t.admitted ? '正取' : '備取第 ' + t.waitNo + ' 順位'));
+    if (t.crossFill) { var c = el('span', 'tag cross', '跨組遞補'); c.title = '報名截止後遞補 ' + t.crossTo + ' 組空位'; s.appendChild(c); }   // BC EXP 截止後才會有
+    return s;
+  }
+  function payCell(t) {
+    var p = el('td'); p.appendChild(el('span', 'tag ' + (t.paid ? 'paid' : 'unpaid'), t.paid ? '已繳費' : '待繳費'));
+    if (t.check === '待核對') p.appendChild(el('span', 'tag check sm-only', '待核對'));
+    return p;
+  }
+  function list(ol, items) { ol.innerHTML = ''; items.forEach(function (s) { ol.appendChild(el('li', null, s)); }); }
+
+  function renderJbc(b) {
+    if (!b) return;
+    $('jAdmit').textContent = b.admittedCount + ' / ' + b.quota;
+    $('jTotal').textContent = (b.total + (b.unpaid || []).length) + ' 隊';
+    var r = b.rules || {}, sl = r.allowedSchoolLevels || [];
+    $('jbcLead').textContent = (sl.length ? '開放' + sl.join('、') + '學制（以臺中站 1213 名冊為準）。' : '') + '依臺中站 1213 等級與成績排序。';
+    list($('jRules'), [
+      '資格：2026/12/13 臺中站' + (r.levelOrder || []).map(function (x) { return x.replace('組', ''); }).join('／') + '組取得未來工程師證書（啟蒙、探索、入門組證書不適用）' + (sl.length ? '，且臺中站名冊學制為' + sl.join('、') : '') + '；隊上每位隊員都要符合。',
+      '等級：' + (r.levelOrder || []).join(' ＞ '),
+      '同等級比臺中站成績：' + (r.awardOrder || []).map(function (x) { return x === '無' ? '有證書未得獎' : x; }).join(' ＞ '),
+      '再相同，依主辦單位確認繳費的時間先後；尚未繳費的隊伍' +
+        ({ separate: '不列入順位，另列在名單下方。', after_all: '排在所有已繳費隊伍之後。' }[r.unpaidPolicy] || '排在同等級、同成績的已繳費隊伍之後。'),
+      '重新組隊的隊伍，等級與成績以' +
+        ({ max: '隊上最高的隊員', min: '隊上最低的隊員', captain: '隊長' }[r.teamRule] || '主辦單位認定') + '計算。',
+      '前 ' + b.quota + ' 隊為正取，其餘依序備取。'
+    ]);
+
+    var tb = $('jRows'); tb.innerHTML = '';
+    if (!b.teams.length) emptyRow(tb, 6, '目前還沒有已繳費的隊伍');
+    b.teams.forEach(function (t) {
+      var tr = el('tr', t.rank === b.quota && b.teams.length > b.quota ? 'cut' : '');
+      tr.appendChild(el('td', 'rank', t.rank));
+      tr.appendChild(statusCell(t));
+      var nm = el('td', 'team', t.teamName); nm.appendChild(el('span', 'sm-only', t.level + '・' + awardText(t.award))); tr.appendChild(nm);
+      tr.appendChild(el('td', 'hide-sm', t.level));
+      var aw = el('td', 'hide-sm', awardText(t.award)); if (t.check === '待核對') aw.appendChild(el('span', 'tag check', '待核對')); tr.appendChild(aw);
+      tr.appendChild(payCell(t));
+      tb.appendChild(tr);
+    });
+
+    var up = b.unpaid || [], ub = $('jUnpaidRows'); ub.innerHTML = '';
+    $('jUnpaidBox').hidden = !up.length;
+    up.forEach(function (t) {
+      var tr = el('tr');
+      var nm = el('td', 'team', t.teamName); nm.appendChild(el('span', 'sm-only', t.level + '・' + awardText(t.award))); tr.appendChild(nm);
+      tr.appendChild(el('td', 'hide-sm', t.level));
+      var aw = el('td', 'hide-sm', awardText(t.award)); if (t.check === '待核對') aw.appendChild(el('span', 'tag check', '待核對')); tr.appendChild(aw);
+      tr.appendChild(payCell(t));
+      ub.appendChild(tr);
+    });
+    var ie = $('jInelig');
+    ie.hidden = !b.ineligibleCount;
+    ie.textContent = b.ineligibleCount ? '另有 ' + b.ineligibleCount + ' 隊經核對不符報名資格，未列入順位，主辦單位將個別聯繫。' : '';
+  }
+
+  function table(heads, tbody) {
+    var tb = el('table'), th = el('thead'), tr = el('tr');
+    heads.forEach(function (h) { tr.appendChild(el('th', null, h)); });
+    th.appendChild(tr); tb.appendChild(th); tb.appendChild(tbody); return tb;
+  }
+
+  function renderExp(b) {
+    if (!b) return;
+    var gs = b.groups || [];
+    $('eAdmit').textContent = b.admittedCount + ' / ' + b.quota;
+    $('eTotal').textContent = (b.total + (b.unpaidCount || 0)) + ' 隊';
+    list($('eRules'), [
+      '邀請名額，依參賽組別分開算：' + gs.map(function (g) { return g.label + ' ' + g.quota + ' 隊'; }).join('、') + '（共 ' + b.quota + ' 隊）。',
+      '各組只看主辦單位確認繳費的時間：先繳費先獲得順位（不看等級、成績）。',
+      '各組前 N 隊為正取，其餘依序備取；尚未繳費的隊伍不列入順位，另列在該組名單下方。'
+    ].concat((b.rules || {}).crossFillAfterDeadline ? [
+      '報名截止前兩組各排各的；截止後若某組正取沒滿，空位依繳費確認時間先後，由另一組已繳費的備取遞補（標示「跨組遞補」，仍參加原組別）。'
+    ] : [], [
+      '參賽組別未填或無法辨識的報名，主辦單位核對後才會列入。'
+    ]));
+    var box = $('eGroups'); box.innerHTML = '';
+    gs.forEach(function (g) {
+      var sec = el('div', 'egroup');
+      var extra = (g.crossIn ? '（' + g.crossIn + ' 個空位由其他組跨組遞補）' : '') + (g.crossOut ? '（另 ' + g.crossOut + ' 隊跨組遞補其他組空位）' : '');
+      sec.appendChild(el('h3', 'sec-h', g.option + '｜正取 ' + g.admittedCount + ' / ' + g.quota + extra));
+      var tb = el('tbody');
+      if (!g.teams.length) emptyRow(tb, 4, '目前還沒有已繳費的隊伍');
+      var lastIn = -1; g.teams.forEach(function (t, i) { if (t.admitted) lastIn = i; });   // 分隔線畫在最後一個正取（含跨組遞補）下面
+      g.teams.forEach(function (t, i) {
+        var tr = el('tr', i === lastIn && g.teams.length > lastIn + 1 ? 'cut' : '');
+        tr.appendChild(el('td', 'rank', t.rank));
+        tr.appendChild(statusCell(t));
+        tr.appendChild(el('td', 'team', t.teamName));
+        tr.appendChild(payCell(t));
+        tb.appendChild(tr);
+      });
+      sec.appendChild(table(['順位', '正取／備取', '隊名', '繳費'], tb));
+      if ((g.unpaid || []).length) {
+        sec.appendChild(el('p', 'sec-p up-h', g.label + ' 待繳費（尚未列入順位）：主辦單位確認繳費後，依確認時間先後排進上方順位。'));
+        var ub = el('tbody');
+        g.unpaid.forEach(function (t) {
+          var tr = el('tr'); tr.appendChild(el('td', 'team', t.teamName)); tr.appendChild(payCell(t)); ub.appendChild(tr);
+        });
+        sec.appendChild(table(['隊名', '繳費'], ub));
+      }
+      box.appendChild(sec);
+    });
+    var pe = $('ePending');
+    pe.hidden = !b.pendingCount;
+    pe.textContent = b.pendingCount ? '另有 ' + b.pendingCount + ' 隊參賽組別待核對，核對完成後才會列入順位。' : '';
+  }
+
+  function render(data) {
+    [].forEach.call(document.querySelectorAll('.dl'), function (x) { x.textContent = fmtDate(data.deadline).split(' ')[0]; });
+    $('updated').textContent = fmtDate(data.updatedAt);
+    var cb = $('closedBanner'), n = $('notice');
+    cb.hidden = !data.closed;
+    cb.textContent = data.closed ? (data.closedNotice || '報名已截止，最終名單以協會公告為準') : '';
+    if (data.closed) { n.className = 'notice closed'; n.textContent = '以下為報名截止時的順位，最終名單以協會公告為準。'; }
+    else { n.className = 'notice'; n.textContent = 'JBC、BC EXP 各自排順位。報名送出、主辦單位確認繳費後約 1 分鐘內會更新。'; }
+    renderJbc(data.jbc);
+    renderExp(data.exp);
+  }
+
+  function showError(msg) { var n = $('notice'); n.className = 'notice closed'; n.textContent = msg; }
+
+  function load() {
+    if (window.__DEMO_DATA__) { render(window.__DEMO_DATA__); return; }   // 本機預覽用（假資料）
+    if (!CONFIG.API_URL) {
+      showError('報名順位查詢尚未開放。');
+      $('jRows').innerHTML = '<tr><td colspan="6" class="empty">尚未開放</td></tr>';
+      $('eGroups').innerHTML = '<table><tbody><tr><td class="empty">尚未開放</td></tr></tbody></table>';
+      return;
+    }
+    fetch(CONFIG.API_URL + (CONFIG.API_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { if (!d.ok) throw new Error('bad data'); render(d); })
+      .catch(function () { showError('暫時讀不到最新資料，稍後會自動重試。'); });
+  }
+  load();
+  if (!window.__DEMO_DATA__) setInterval(load, Math.max(30, CONFIG.REFRESH_SECONDS) * 1000);
+})();
+</script>
+</body>
+</html>
