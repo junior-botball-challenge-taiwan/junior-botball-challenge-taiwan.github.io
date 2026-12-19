@@ -144,7 +144,7 @@
 
   var STAGE_NAMES = ['Base', 'Bonus', 'Advanced'];
   var MATCH_SECONDS = 150;
-  var TOUCH_PENALTY = 0.05;   // Discovery：每次碰觸扣該場成績 5%，累加，最低 0 分
+  var TOUCH_PENALTY = 0.05;   // Discovery：在起始框外每碰觸一次扣該場最後成績 5%（框內碰不扣；KIPR How it Works），累加，最低 0 分；touches 只算框外碰觸
   var TIMEOUT_CARDS = 2;      // Expedition：整場比賽（5 場合計）共 2 張暫停卡
   var MATCHES = 5, COUNTED = 4;
 
