@@ -177,7 +177,7 @@ var CONFIG = {
     <div class="rules">
       <h3>JBC 報名資格</h3>
       <ol>
-        <li><b>第一優先：</b>臺中站（2026/12/13）總排名前 5 名之隊伍，優先錄取。</li>
+        <li><b>第一優先：</b>臺中站（2026/12/13）總排名前 5 名之隊伍，優先錄取（先比等級：高手 ＞ 進階 ＞ 新秀，同等級再比組內名次；國小、國中一起排）。</li>
         <li><b>第二順位：</b>臺中站（2026/12/13）或新加坡邀請賽（2027/3/13）獲「未來工程師」證書之國小、國中選手，可重新組隊（每位選手均須具備證書），依遞補順位錄取。只認臺中站新秀組、進階組、高手組的未來工程師證書；啟蒙、探索、入門組的證書不適用。</li>
       </ol>
       <p>名額：限額 5 隊，每隊 2～3 位選手。</p>
@@ -238,6 +238,7 @@ var CONFIG = {
   function awardText(a) { return a === '無' ? '—' : a; }
   function statusCell(t) {
     var s = el('td'); s.appendChild(el('span', 'tag ' + (t.admitted ? 'ok' : 'wait'), t.admitted ? '正取' : '備取第 ' + t.waitNo + ' 順位'));
+    if (t.priority) { var f = el('span', 'tag cross', '第一優先'); f.title = '臺中站總排名前 5 名的隊伍，優先錄取'; s.appendChild(f); }   // 只有 JBC 才會有
     if (t.crossFill) { var c = el('span', 'tag cross', '跨組遞補'); c.title = '報名截止後遞補 ' + t.crossTo + ' 組空位'; s.appendChild(c); }   // Botball Explorer 截止後才會有
     return s;
   }
