@@ -2,3 +2,11 @@
 graphify-out/
 .DS_Store
 Thumbs.db
+
+# 公開倉庫：後台程式（有密碼）、含個資的名單不准進來（2026-12-23）
+apps-script/
+Code.gs
+score/tools/
+staff-template.csv
+*勿外流*
+*含電話*

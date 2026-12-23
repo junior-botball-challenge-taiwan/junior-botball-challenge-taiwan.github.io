@@ -1,8 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /taichung-1213-seats/
-Disallow: /taichung-1213-judge-training/
-Disallow: /taichung-1213-staff/
 
 # Search Engine & Web Crawlers
 User-agent: Googlebot
